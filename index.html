@@ -324,7 +324,7 @@ button.on,.big{background:linear-gradient(120deg,#f7e7b0,#d6ad53 52%,#a97925);co
 <button class="big" id="roll">HODIŤ</button><div class="msg" id="m4"></div></div>
 
 <section class="table game-history" aria-live="polite"><div class="history-heading"><h2>Posledné kolá</h2><button id="clearHistory" type="button">Vymazať</button></div><div id="gameHistory" class="history-list"><p class="pay">Zatiaľ nemáš odohrané žiadne kolá.</p></div></section>
-<section class="table game-history" aria-live="polite"><div class="history-heading"><h2>Posledné kolá</h2><button id="clearHistory" type="button">Vymazať</button></div><div id="gameHistory" class="history-list"><p class="pay">Zatiaľ nemáš odohrané žiadne kolá.</p></div></section>
+
 <div class="note">Medzerník = hlavná akcia · Zábava bez reálnych peňazí. <button id="reset" class="hide" style="margin-left:8px">Dobiť 1000 kreditov</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -510,22 +510,6 @@ function renderProfile(){
  $("#profileXpBar").style.width=Math.max(0,Math.min(100,100*(xp-low)/(high-low)))+"%";
 }
 
-const recentGames=[];
-function logGame(game,result,delta){
- const amount=Number(delta||0),status=amount>0?"positive":amount<0?"negative":"neutral";
- recentGames.unshift({game,result,amount,status,time:new Date().toLocaleTimeString("sk-SK",{hour:"2-digit",minute:"2-digit"})});
- recentGames.splice(10);
- const box=$("#gameHistory");
- box.innerHTML=recentGames.map(x=>`<div class="history-entry"><span><b>${escapeHtml(x.game)}</b> · ${escapeHtml(x.result)} <small>(${x.time})</small></span><strong class="${x.status}">${x.amount>0?"+":""}${x.amount.toLocaleString("sk-SK")} ◆</strong></div>`).join("");
-}
-$("#clearHistory").onclick=()=>{recentGames.length=0;$("#gameHistory").innerHTML='<p class="pay">História bola vymazaná.</p>'};
-$("#setBet").onclick=()=>{
- if(busy)return;
- const field=$("#customBet"),value=Number(field.value);
- if(!Number.isSafeInteger(value)||value<1){alert("Zadaj platnú stávku aspoň 1 kredit.");return}
- if(value>S){alert("Nemáš dostatok kreditov na takúto stávku.");return}
- bet=value;$$("#bets button").forEach(x=>x.classList.remove("on"));field.value="";
-};
 const recentGames=[];
 function logGame(game,result,delta){
  const amount=Number(delta||0),status=amount>0?"positive":amount<0?"negative":"neutral";
