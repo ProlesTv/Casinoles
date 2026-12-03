@@ -171,6 +171,7 @@ button.on,.big{background:linear-gradient(120deg,#f7e7b0,#d6ad53 52%,#a97925);co
 .auth-card input,#adminPanel input{background:#090908;border:1px solid #4d4129;color:#f8f2e5;border-radius:10px;font-family:Inter,ui-sans-serif,system-ui,sans-serif;padding:13px 14px}
 .auth-card input:focus,#adminPanel input:focus{outline:2px solid #c9a34e;outline-offset:2px}
 #adminPanel .table{margin-bottom:18px}
+#adminPanel .table{display:block!important}
 #adminPanel h2{color:#f0d48a!important}
 .xp{background:#29251d}.xp div{background:linear-gradient(90deg,#9d7427,#f3d98d)}
 
@@ -662,7 +663,7 @@ function pay(){if(S<bet){alert("Nemáš dosť kreditov na túto stávku.");retur
 [10,50,100,500].forEach(v=>{const b=document.createElement("button");b.textContent=v;b.className=v==bet?"on":"";
  b.onclick=()=>{if(busy)return;bet=v;$$("#bets button").forEach(x=>x.classList.toggle("on",x==b))};$("#bets").append(b)});
 $$(".tabs button").forEach(b=>b.onclick=()=>{if(busy)return;$$(".tabs button").forEach(x=>x.classList.toggle("on",x==b));
- $$(".table").forEach(t=>t.classList.toggle("hide",t.id!=b.dataset.t));if(b.dataset.t==="leaderboard")loadLeaderboard();if(b.dataset.t==="notifications")loadNotifications()});
+ $$("#app .table").forEach(t=>t.classList.toggle("hide",t.id!=b.dataset.t));if(b.dataset.t==="leaderboard")loadLeaderboard();if(b.dataset.t==="notifications")loadNotifications()});
 $("#reset").onclick=()=>{S=1000;bal()};
 
 /* AUTOMAT */
@@ -741,7 +742,7 @@ $("#roll").onclick=async()=>{
 /* ZVUK A OVLÁDANIE */
 $("#mute").onclick=()=>{mute=!mute;$("#mute").textContent=mute?"🔇":"🔊"};
 document.addEventListener("keydown",e=>{if(e.code!="Space")return;e.preventDefault();document.activeElement.blur();
- const t=$(".table:not(.hide) .big");if(t&&!t.disabled)t.click()});
+ const t=$("#app .table:not(.hide) .big");if(t&&!t.disabled)t.click()});
 // Step 6: secure promo and notification RPC calls (SQL setup required)
 async function loadNotifications(){
  const box=$("#notificationList"); if(!box)return; box.innerHTML='<p class="pay">Načítavam oznámenia…</p>';
