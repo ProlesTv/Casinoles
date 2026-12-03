@@ -171,7 +171,6 @@ button.on,.big{background:linear-gradient(120deg,#f7e7b0,#d6ad53 52%,#a97925);co
 .auth-card input,#adminPanel input{background:#090908;border:1px solid #4d4129;color:#f8f2e5;border-radius:10px;font-family:Inter,ui-sans-serif,system-ui,sans-serif;padding:13px 14px}
 .auth-card input:focus,#adminPanel input:focus{outline:2px solid #c9a34e;outline-offset:2px}
 #adminPanel .table{margin-bottom:18px}
-#adminPanel .table{display:block!important}
 #adminPanel h2{color:#f0d48a!important}
 .xp{background:#29251d}.xp div{background:linear-gradient(90deg,#9d7427,#f3d98d)}
 
@@ -291,6 +290,28 @@ h1 small{color:#c7b995;-webkit-text-fill-color:#c7b995}
 @media(max-width:700px){.wheel-layout{grid-template-columns:1fr}.wheel-stage{width:min(82vw,340px)}#eventHero h2,#eventHero p{max-width:78%}#eventHero:after{right:10px;opacity:.45}}
 @media(max-width:460px){#eventHero{padding:18px 15px}#eventHero h2{font-size:24px;max-width:80%}#eventHero p{font-size:12px;max-width:78%}#eventHero:after{font-size:58px;right:6px}.wheel-info{padding:14px}}
 
+
+/* CasinoLes Live Chat */
+#liveChat{ text-align:left }
+.chat-shell{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px;margin-top:16px}
+.chat-main,.chat-side{background:linear-gradient(145deg,#17150f,#0b0b0a);border:1px solid #d6b45c44;border-radius:15px;padding:14px;min-width:0}
+.chat-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.chat-head h3,.chat-side h3{color:#f0d48a;font:700 16px Georgia,serif}
+.chat-status{color:#9ed6a8;font:11px system-ui}
+#chatMessages{height:360px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:4px 3px 12px;scroll-behavior:smooth}
+.chat-message{max-width:92%;padding:9px 11px;border:1px solid #ffffff13;border-radius:12px;background:#ffffff08;overflow-wrap:anywhere}
+.chat-message.mine{align-self:flex-end;background:#4b3b1a33;border-color:#d6b45c55}
+.chat-meta{display:flex;gap:9px;align-items:center;margin-bottom:4px;font:11px system-ui;color:#b9ad91}
+.chat-meta strong{color:#f0d48a}.chat-body{white-space:pre-wrap;font:13px/1.5 system-ui;color:#f4efe5}
+.chat-compose{display:flex;gap:8px;margin-top:10px}
+#chatInput{flex:1;min-width:0;background:#090908;border:1px solid #66532e;border-radius:10px;color:#fff;padding:12px;font:14px system-ui}
+#chatInput:focus{outline:2px solid #c9a34e;outline-offset:1px}
+#chatSend{white-space:nowrap}
+#chatHint{min-height:18px;margin-top:7px;color:#a99f8b;font:11px system-ui}
+.chat-side p{margin-top:9px;color:#bcb29f;font:12px/1.6 system-ui}
+.chat-online-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#65d58b;margin-right:6px;box-shadow:0 0 8px #65d58b}
+@media(max-width:720px){.chat-shell{grid-template-columns:1fr}.chat-side{display:none}#chatMessages{height:55vh;min-height:260px}.chat-compose{align-items:stretch}#chatSend{padding:10px 12px}}
+
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="auth-card"><img class="christmas-logo auth-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes logo"><h2>CasinoLes</h2><p>Prihlás sa alebo si vytvor účet. Každý účet má vlastné virtuálne kredity.</p><input id="authUser" autocomplete="username" maxlength="24" placeholder="Používateľské meno"><input id="authPass" type="password" autocomplete="current-password" placeholder="Heslo (min. 8 znakov)"><div class="auth-actions"><button class="on" id="loginBtn">Prihlásiť sa</button><button id="registerBtn">Registrácia</button></div><button id="adminLoginBtn" style="width:100%;margin-top:8px">🔐 Prihlásenie vedenia</button><div class="auth-error" id="authError"></div></div></section><section class="auth-screen" id="adminScreen" style="display:none"><div class="auth-card"><img class="christmas-logo auth-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes logo">
 <h2>Panel vedenia</h2><p>Prihlásenie správcu kasína.</p>
 <input id="adminUser" type="email" autocomplete="username" placeholder="E-mail vedenia (napr. admin@casinoles.com)">
@@ -333,7 +354,7 @@ h1 small{color:#c7b995;-webkit-text-fill-color:#c7b995}
   <span class="event-tag">❄ VIANOČNÝ EVENT 2026 · LEN VIRTUÁLNE KREDITY</span>
 </section>
 <div class="stats" id="st"></div>
-<div class="tabs"><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><button data-t="christmasWheel">🎄 Christmas Wheel</button></div>
+<div class="tabs"><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></div>
 
 <div class="table hide" id="profile">
   <div class="lbl">CasinoLes • Osobná zóna</div>
@@ -386,6 +407,24 @@ h1 small{color:#c7b995;-webkit-text-fill-color:#c7b995}
 <div class="lbl">CasinoLes • Bonusová zóna</div><h2 style="color:var(--g);margin:7px 0 10px">🎟️ Promo kód</h2><p class="pay" style="text-align:left">Zadaj promo kód a získaj virtuálne kredity. Každý kód môžeš použiť iba raz na jeden účet.</p><div class="promo-card"><input id="redeemPromoInput" maxlength="24" placeholder="Zadaj promo kód" aria-label="Promo kód"><button class="big" id="redeemPromoBtn" type="button">Uplatniť kód</button><div class="promo-message" id="redeemPromoMsg"></div></div></div>
 <div class="table hide" id="notifications">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="lbl">CasinoLes • Centrum správ</div><h2 style="color:var(--g);margin:7px 0">🔔 Oznámenia</h2></div><button id="refreshNotifications" type="button">↻ Obnoviť</button></div><div id="notificationList"><p class="pay">Načítavam oznámenia…</p></div></div>
+
+
+<div class="table hide" id="liveChat">
+  <div class="lbl">CasinoLes · Komunita hráčov</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:7px 0 4px">
+    <h2 style="color:var(--g)">💬 Live Chat</h2><button id="chatRefresh" type="button">↻ Obnoviť</button>
+  </div>
+  <p class="pay" style="text-align:left">Rozprávaj sa s ostatnými hráčmi v reálnom čase. Buď slušný a nezdieľaj osobné údaje.</p>
+  <div class="chat-shell">
+    <div class="chat-main">
+      <div class="chat-head"><h3>🌐 Verejná miestnosť</h3><span class="chat-status" id="chatStatus">Pripájam…</span></div>
+      <div id="chatMessages" aria-live="polite"><p class="pay">Načítavam správy…</p></div>
+      <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="300" autocomplete="off" placeholder="Napíš správu…" aria-label="Napíš správu"><button class="on" id="chatSend" type="submit">Odoslať ➤</button></form>
+      <div id="chatHint">Maximálne 300 znakov na správu.</div>
+    </div>
+    <aside class="chat-side"><h3><span class="chat-online-dot"></span>Chat pravidlá</h3><p>• Buď slušný k ostatným.<br>• Žiadny spam ani reklama.<br>• Nezverejňuj heslá, adresy ani osobné údaje.<br>• Nevydávaj sa za administrátora.</p><p>Správy sú verejné pre prihlásených hráčov.</p></aside>
+  </div>
+</div>
 
 
 <div class="table hide" id="christmasWheel">
@@ -603,7 +642,7 @@ $("#saveConfig").onclick=async()=>{
   msg("#adminMsg",error?(error.message||"Chyba pri ukladaní."):"Nastavenia uložené.",error?0:1);
 };
 $("#authPass").addEventListener("keydown",e=>{if(e.key==="Enter")auth("login")});
-$("#logoutBtn").onclick=async()=>{await db.auth.signOut();showAuth();};
+$("#logoutBtn").onclick=async()=>{if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}chatStarted=false;chatUser=null;await db.auth.signOut();showAuth();};
 function snd(seq){if(mute)return;try{AC=AC||new AudioContext();let t=AC.currentTime;
  seq.forEach(([f,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.value=f;
  g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
@@ -662,8 +701,61 @@ function msg(id,t,w){const e=$(id);e.textContent=t;e.className="msg "+(w===1?"wi
 function pay(){if(S<bet){alert("Nemáš dosť kreditov na túto stávku.");return false}return true}
 [10,50,100,500].forEach(v=>{const b=document.createElement("button");b.textContent=v;b.className=v==bet?"on":"";
  b.onclick=()=>{if(busy)return;bet=v;$$("#bets button").forEach(x=>x.classList.toggle("on",x==b))};$("#bets").append(b)});
+
+/* LIVE CHAT – Supabase Realtime */
+let chatChannel=null,chatStarted=false,chatSending=false,chatUser=null;
+function renderChatMessage(row){
+  const box=document.createElement('div');box.className='chat-message'+(chatUser&&row.user_id===chatUser.id?' mine':'');
+  const meta=document.createElement('div');meta.className='chat-meta';
+  const name=document.createElement('strong');name.textContent=row.username||'Hráč';
+  const time=document.createElement('span');const dt=new Date(row.created_at);time.textContent=Number.isNaN(dt.getTime())?'':dt.toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'});
+  meta.append(name,time);
+  const body=document.createElement('div');body.className='chat-body';body.textContent=row.message||'';
+  box.append(meta,body);return box;
+}
+function appendChatMessage(row){
+  const list=$('#chatMessages');
+  if(list.querySelector('[data-empty-chat]'))list.innerHTML='';
+  if(row.id&&list.querySelector('[data-chat-id="'+String(row.id).replace(/[^0-9]/g,'')+'"]'))return;
+  const node=renderChatMessage(row);if(row.id)node.dataset.chatId=String(row.id);
+  list.append(node);while(list.children.length>100)list.removeChild(list.firstChild);list.scrollTop=list.scrollHeight;
+}
+async function loadChat(){
+  const list=$('#chatMessages');list.innerHTML='<p class="pay">Načítavam správy…</p>';
+  const {data,error}=await db.from('chat_messages').select('id,user_id,username,message,created_at').order('created_at',{ascending:false}).limit(50);
+  if(error){list.innerHTML='<p class="pay">Chat ešte nie je nastavený. Vykonaj SQL nastavenie uvedené nižšie a obnov stránku.</p>';$('#chatStatus').textContent='Databáza nie je pripravená';$('#chatHint').textContent=error.message;return false;}
+  list.innerHTML='';(data||[]).reverse().forEach(appendChatMessage);
+  if(!data||!data.length)list.innerHTML='<p class="pay" data-empty-chat>Zatiaľ tu nie sú správy. Buď prvý, kto napíše! 👋</p>';
+  return true;
+}
+async function startChat(){
+  if(!loggedIn)return;
+  const {data:{user},error:userError}=await db.auth.getUser();
+  if(userError||!user){$('#chatStatus').textContent='Nie si prihlásený';return;}
+  chatUser=user;
+  if(!await loadChat())return;
+  if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}
+  chatChannel=db.channel('casinoles-public-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},payload=>appendChatMessage(payload.new)).subscribe(status=>{
+    $('#chatStatus').textContent=status==='SUBSCRIBED'?'🟢 Pripojený':status==='CHANNEL_ERROR'?'Problém s pripojením':'Pripájam…';
+  });
+  chatStarted=true;
+}
+$('#chatForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(chatSending)return;
+  const field=$('#chatInput'),message=field.value.trim();if(!message)return;
+  if(message.length>300){$('#chatHint').textContent='Správa môže mať najviac 300 znakov.';return;}
+  if(!chatUser){$('#chatHint').textContent='Najprv sa prihlás a otvor Live Chat.';return;}
+  chatSending=true;$('#chatSend').disabled=true;$('#chatHint').textContent='Odosielam…';
+  try{
+    const {data,error}=await db.from('chat_messages').insert({user_id:chatUser.id,username:$('#accountName').textContent,message}).select('id,user_id,username,message,created_at').single();
+    if(error)throw error;appendChatMessage(data);field.value='';$('#chatHint').textContent='Správa odoslaná.';
+  }catch(err){$('#chatHint').textContent='Správu sa nepodarilo odoslať: '+(err.message||'skús znova');}
+  finally{chatSending=false;$('#chatSend').disabled=false;field.focus();}
+});
+$('#chatRefresh').onclick=()=>startChat();
+
 $$(".tabs button").forEach(b=>b.onclick=()=>{if(busy)return;$$(".tabs button").forEach(x=>x.classList.toggle("on",x==b));
- $$("#app .table").forEach(t=>t.classList.toggle("hide",t.id!=b.dataset.t));if(b.dataset.t==="leaderboard")loadLeaderboard();if(b.dataset.t==="notifications")loadNotifications()});
+ $$(".table").forEach(t=>t.classList.toggle("hide",t.id!=b.dataset.t));if(b.dataset.t==="leaderboard")loadLeaderboard();if(b.dataset.t==="notifications")loadNotifications();if(b.dataset.t==="liveChat")startChat()});
 $("#reset").onclick=()=>{S=1000;bal()};
 
 /* AUTOMAT */
@@ -742,7 +834,7 @@ $("#roll").onclick=async()=>{
 /* ZVUK A OVLÁDANIE */
 $("#mute").onclick=()=>{mute=!mute;$("#mute").textContent=mute?"🔇":"🔊"};
 document.addEventListener("keydown",e=>{if(e.code!="Space")return;e.preventDefault();document.activeElement.blur();
- const t=$("#app .table:not(.hide) .big");if(t&&!t.disabled)t.click()});
+ const t=$(".table:not(.hide) .big");if(t&&!t.disabled)t.click()});
 // Step 6: secure promo and notification RPC calls (SQL setup required)
 async function loadNotifications(){
  const box=$("#notificationList"); if(!box)return; box.innerHTML='<p class="pay">Načítavam oznámenia…</p>';
