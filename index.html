@@ -81,6 +81,16 @@ button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--g)}but
 .die{display:inline-block;font-size:92px;line-height:1;margin:0 10px;color:#fff;text-shadow:0 6px 18px #000}.shake{animation:sh .16s infinite}@keyframes sh{25%{transform:rotate(-12deg) translateY(-6px)}75%{transform:rotate(12deg)}}
 .cf{position:fixed;top:-12px;width:9px;height:14px;z-index:9;border-radius:2px;animation:fall linear forwards;pointer-events:none}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 
+
+/* CasinoLes – leaderboard TOP 3 */
+.leaderboard-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px;align-items:end}
+.leaderboard-podium-card{min-width:0;padding:17px 10px;border:1px solid #c49a4a66;border-radius:15px;background:linear-gradient(155deg,#292115,#10100e);text-align:center;box-shadow:inset 0 1px #ffffff12}
+.leaderboard-podium-card.first{order:2;padding-top:24px;padding-bottom:24px;border-color:#e5c46e;box-shadow:0 0 28px #d5ad4a18,inset 0 1px #ffffff18}
+.leaderboard-podium-card.second{order:1}.leaderboard-podium-card.third{order:3}
+.leaderboard-podium-medal{font-size:30px;line-height:1.2}.leaderboard-podium-name{display:block;color:#f4dfaa;font-weight:800;overflow-wrap:anywhere;margin:8px 0 4px}.leaderboard-podium-balance{color:#d7b45f;font-size:13px;font-weight:700}
+.leaderboard-table tr:nth-child(2) td,.leaderboard-table tr:nth-child(3) td{color:#e5d6b3}
+@media(max-width:520px){.leaderboard-podium{gap:7px}.leaderboard-podium-card{padding:12px 6px}.leaderboard-podium-card.first{padding:17px 6px}.leaderboard-podium-name{font-size:12px}.leaderboard-podium-balance{font-size:11px}.leaderboard-podium-medal{font-size:25px}}
+
 /* CasinoLes – vianočný event */
 #christmasSnow{position:fixed;inset:0;width:100%;height:100%;z-index:99999;pointer-events:none;overflow:hidden;display:block!important}#christmasSnow .snowflake{position:absolute;top:-12vh;color:#fff;user-select:none;text-shadow:0 0 7px rgba(255,255,255,.8);will-change:transform;animation-name:casinoSnowFall;animation-timing-function:linear;animation-iteration-count:infinite}@keyframes casinoSnowFall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}100%{transform:translate3d(var(--drift),112vh,0) rotate(540deg)}}
 .christmas-brand{display:flex;align-items:center;justify-content:center;gap:22px;margin:0 auto 22px;padding:14px 18px;max-width:780px;border:1px solid rgba(245,196,81,.38);border-radius:18px;background:linear-gradient(120deg,rgba(0,0,0,.42),rgba(8,50,31,.72));box-shadow:0 10px 35px #0005}
@@ -295,6 +305,7 @@ button.on,.big{background:linear-gradient(120deg,#f7e7b0,#d6ad53 52%,#a97925);co
   </div>
   <p class="pay" style="text-align:left">Poradie podľa aktuálneho zostatku virtuálnych kreditov. Štatistiky sa načítavajú zo Supabase.</p>
   <div id="leaderboardStatus" class="leaderboard-empty">Načítavam rebríček…</div>
+  <div id="leaderboardPodium" class="leaderboard-podium" style="display:none"></div>
   <div class="leaderboard-wrap" id="leaderboardTableWrap" style="display:none">
     <table class="leaderboard-table">
       <thead><tr><th>Poradie</th><th>Hráč</th><th>Kredity</th><th>Hry</th><th>Výhry</th><th>Najväčšia výhra</th><th>Úroveň</th></tr></thead>
@@ -447,6 +458,13 @@ async function loadLeaderboard(){
       status.textContent="Zatiaľ tu nie sú žiadne štatistiky hráčov.";
       return;
     }
+    const podium=$("#leaderboardPodium");
+    const podiumOrder=[{index:1,cls:"second",medal:"🥈"},{index:0,cls:"first",medal:"🥇"},{index:2,cls:"third",medal:"🥉"}];
+    podium.innerHTML=podiumOrder.filter(x=>data[x.index]).map(x=>{
+      const player=data[x.index];
+      return `<div class="leaderboard-podium-card ${x.cls}"><div class="leaderboard-podium-medal">${x.medal}</div><span class="leaderboard-podium-name">${escapeHtml(player.username||"Hráč")}</span><div class="leaderboard-podium-balance">${Number(player.balance||0).toLocaleString("sk-SK")} ◆</div></div>`;
+    }).join("");
+    podium.style.display=data.length?"grid":"none";
     rows.innerHTML=data.map((p,i)=>{
       const games=Number(p.games||0),wins=Number(p.wins||0);
       const best=Number(p.biggest_win||0),balance=Number(p.balance||0);
