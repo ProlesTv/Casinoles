@@ -465,7 +465,7 @@ h1 small{color:#c7b995;-webkit-text-fill-color:#c7b995}
 
 <div class="table" id="slots"><div class="reels"><div class="reel">7️⃣</div><div class="reel">7️⃣</div><div class="reel">7️⃣</div></div>
 <button class="big" id="spin">TOČIŤ</button><div class="msg" id="m1"></div>
-<div class="pay">3× 🍒 5× · 🍋 8× · 🔔 12× · ⭐ 20× · 💎 40× · 7️⃣ 100× &nbsp;|&nbsp; 2× 🍒 = 2×</div></div>
+<div class="pay">3× 🍒 5× · 🍋 14× · 🔔 25× · ⭐ 50× · 💎 125× · 7️⃣ 500× &nbsp;|&nbsp; presne 2× 🍒 = vrátená stávka</div></div>
 
 <div class="table hide" id="roul"><div class="num green" id="rn">0</div>
 <div class="row"><button class="on" data-c="red">🔴 Červená ×2</button> <button data-c="black">⚫ Čierna ×2</button> <button data-c="zero">🟢 Nula ×36</button></div><br>
@@ -478,7 +478,7 @@ h1 small{color:#c7b995;-webkit-text-fill-color:#c7b995}
 <div class="pay">Blackjack vyplácaný 3:2 · krupiér stojí na 17</div></div>
 
 <div class="table hide" id="dice"><div style="margin:8px 0 22px"><span class="die" id="d1">⚀</span><span class="die" id="d2">⚅</span></div>
-<div class="row"><button class="on" data-d="under">Pod 7 ×2,2</button> <button data-d="seven">Presne 7 ×5</button> <button data-d="over">Nad 7 ×2,2</button></div><br>
+<div class="row"><button class="on" data-d="under">Pod 7 ×2,3</button> <button data-d="seven">Presne 7 ×5,7</button> <button data-d="over">Nad 7 ×2,3</button></div><br>
 <button class="big" id="roll">HODIŤ</button><div class="msg" id="m4"></div></div>
 
 <section class="table game-history" aria-live="polite"><div class="history-heading"><h2>Posledné kolá</h2><button id="clearHistory" type="button">Vymazať</button></div><div id="gameHistory" class="history-list"><p class="pay">Zatiaľ nemáš odohrané žiadne kolá.</p></div></section>
@@ -765,7 +765,7 @@ $("#spin").onclick=async()=>{
  const iv=setInterval(()=>rl.forEach(x=>{if(x.classList.contains("spin"))x.textContent=SY[R(SY.length)]}),70);
  for(let i=0;i<3;i++){await sleep(600+i*450);rl[i].classList.remove("spin");rl[i].textContent=r.reels[i]}
  clearInterval(iv);applyState(r);fx(r.win);
- if(r.mult){msg("#m1","Výhra "+r.win+" ◆ (×"+r.mult+")",1);logGame("Automat","Výhra ×"+r.mult,r.win-r.bet)}else{msg("#m1","Skús znova…",0);logGame("Automat","Bez výhry",-r.bet)}
+ if(r.mult==1){msg("#m1","Dve čerešne – stávka vrátená",-1);logGame("Automat","Vrátená stávka",0)}else if(r.mult){msg("#m1","Výhra "+r.win+" ◆ (×"+r.mult+")",1);logGame("Automat","Výhra ×"+r.mult,r.win-r.bet)}else{msg("#m1","Skús znova…",0);logGame("Automat","Bez výhry",-r.bet)}
  busy=false;$("#spin").disabled=false};
 
 /* RULETA */
