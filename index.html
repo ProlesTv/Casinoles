@@ -420,6 +420,30 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 #app .custom-bet{margin:6px 0 0}
 #app #eventHero h2,#app #eventHero p{max-width:78%}
 }
+
+/* ===== NOVÝ DIZAJN PO PRIHLÁSENÍ (len #app) ===== */
+#app.wrap{max-width:1100px;padding:0 20px 56px}
+#app header{position:sticky;top:12px;z-index:25;margin:16px 0 20px;padding:12px 20px;border-radius:22px;background:rgba(11,32,23,.92);backdrop-filter:blur(14px);border:1px solid rgba(233,198,107,.22);box-shadow:0 18px 40px -26px #000}
+#app .bal{border-radius:999px;background:#0B2017;border:1px solid #E9C66B;box-shadow:0 0 22px -10px #E9C66B}
+#app .account{background:transparent;padding:0}
+#app .shell{grid-template-columns:1fr;gap:16px}
+#app .tabs{position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:6px;border-radius:999px;background:#0B2017;border:1px solid rgba(233,198,107,.18)}
+#app .tabs button{width:auto;flex:0 0 auto;white-space:nowrap;text-align:center;padding:11px 20px;border-radius:999px;color:#D8D2BE}
+#app .tabs button:nth-child(5){margin-top:0}#app .tabs button:nth-child(5):before{display:none}
+#app .tabs button.on,#app .tabs button.on:hover:not(:disabled){background:#E9C66B;color:#1C1503;box-shadow:none}
+#app .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 16px;padding:16px 20px;border-radius:20px;background:#0F2A1E;border:1px solid rgba(233,198,107,.18)}
+#app .xp{grid-column:1/-1;max-width:none;height:6px}
+#app .bets{padding:0;background:transparent;border:0;justify-content:flex-start}
+#app #bets button{min-width:60px;padding:9px 16px;border-radius:999px;background:#0F2A1E;border:1px solid rgba(233,198,107,.3)}
+#app #bets button.on{background:#E9C66B;color:#1C1503;border-color:#E9C66B}
+#app .custom-bet button,#app .history-heading button{border-radius:999px}
+#app .table{padding:clamp(22px,4vw,44px);border-radius:28px;background:#0F2A1E;border:1px solid rgba(233,198,107,.2);box-shadow:0 30px 60px -40px #000}
+#app #slots,#app #roul,#app #bj,#app #dice{background:radial-gradient(ellipse at 50% 0%,#1B5C3C,#0F2A1E 72%);box-shadow:0 30px 60px -40px #000,inset 0 0 0 1px rgba(233,198,107,.25)}
+#app .reel{width:min(26vw,140px);height:min(30vw,160px);border-radius:22px;box-shadow:0 0 0 3px #E9C66B,0 16px 30px -12px #000,inset 0 8px 18px rgba(0,0,0,.25)}
+#app .big{padding:16px 56px;border-radius:999px;background:#E9C66B!important;color:#1C1503!important;box-shadow:0 14px 30px -14px #E9C66B}
+#app .game-history{border-radius:24px;background:#0F2A1E;border:1px solid rgba(233,198,107,.18)}
+#app .profile-card,#app .promo-card,#app .admin-stat{border-radius:20px;background:#12331F}
+@media(max-width:860px){#app header{top:8px;margin:8px 0 14px;padding:10px 14px}#app .tabs{top:auto}#app .big{width:100%;padding:15px 20px}}
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
 <img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
