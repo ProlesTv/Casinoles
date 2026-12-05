@@ -320,14 +320,6 @@ h1 small{color:#c7b995;-webkit-text-fill-color:#c7b995}
 <div class="auth-error" id="adminError"></div></div></section>
 <section id="adminPanel" class="wrap" style="display:none;max-width:900px">
 <header><h1>CasinoLes<small>PANEL VEDENIA</small></h1><button id="adminLogout">Odhlásiť</button></header>
-<div class="table" style="text-align:left">
-<h2 style="color:var(--g);margin-bottom:14px">Nastavenie šancí</h2>
-<p class="pay" style="margin:0 0 14px">Percentá určujú pravdepodobnosť výhry v jednotlivých hrách. Zmeny sa uložia pre ďalšie kolá.</p>
-<label>Automat – šanca na výhernú kombináciu (%) <input id="chanceSlots" type="number" min="0" max="100" value="25"></label>
-<label>Ruleta – šanca na výhru hráča (%) <input id="chanceRoulette" type="number" min="0" max="100" value="48"></label>
-<label>Kocky – šanca na výhru hráča (%) <input id="chanceDice" type="number" min="0" max="100" value="35"></label>
-<button class="big" id="saveConfig" style="margin-top:18px">Uložiť nastavenia</button><div class="msg" id="adminMsg"></div>
-</div>
 <div class="admin-stats" id="adminStats">
 <div class="admin-stat"><span>Všetky účty</span><strong id="adminTotal">—</strong></div>
 <div class="admin-stat"><span>Online hráči</span><strong id="adminOnline">—</strong></div>
@@ -512,7 +504,9 @@ async function reloadAccount(){const r=await getProfile();if(r)applyState(r.prof
 async function touchOnline(){
   if(!loggedIn)return;
   const {data:{user}}=await db.auth.getUser();
-  if(user)await db.from("profiles").update({last_seen:new Date().toISOString()}).eq("id",user.id);
+  if(!user)return;
+  const {data}=await db.from("profiles").update({last_seen:new Date().toISOString()}).eq("id",user.id).select("banned").maybeSingle();
+  if(data?.banned){loggedIn=false;await db.auth.signOut();showAuth();$("#authError").textContent="Tvoj účet bol zablokovaný vedením."}
 }
 function showAuth(){
   loggedIn=false;$("#authScreen").style.display="grid";$("#adminScreen").style.display="none";$("#adminPanel").style.display="none";$("#app").style.visibility="hidden";
@@ -520,8 +514,7 @@ function showAuth(){
 async function showApp(user,data){
   loggedIn=true;$("#authScreen").style.display="none";$("#adminScreen").style.display="none";$("#adminPanel").style.display="none";$("#app").style.visibility="visible";
   $("#accountName").textContent=user;S=Number(data.balance??1000);ST={hry:0,vyhry:0,naj:0,xp:0,...(data.stats||{})};
-  const {data:cfg}=await db.from("game_config").select("*").eq("id",1).maybeSingle();
-  if(cfg)ODDS={slots_win:cfg.slots_win,roulette_win:cfg.roulette_win,dice_win:cfg.dice_win};
+  if(data.banned){await db.auth.signOut();showAuth();$("#authError").textContent="Tvoj účet bol zablokovaný vedením.";return;}
   await touchOnline();applyState({balance:S});renderProfile();window.refreshWheel&&refreshWheel();
 }
 async function auth(action){
@@ -562,31 +555,38 @@ $("#adminSubmit").onclick=async()=>{
 $("#adminLogout").onclick=async()=>{await db.auth.signOut();$("#adminPanel").style.display="none";showAuth();};
 let adminPlayers=[];
 function renderAdminPlayers(){
-  const q=( $("#adminSearch")?.value || "").trim().toLocaleLowerCase("sk");
-  const now=Date.now();
+  const q=($("#adminSearch")?.value||"").trim().toLocaleLowerCase("sk"),now=Date.now();
   const filtered=adminPlayers.filter(x=>(x.username||"").toLocaleLowerCase("sk").includes(q));
   $("#onlineList").innerHTML=filtered.length?filtered.map(x=>{
     const online=x.last_seen&&now-new Date(x.last_seen).getTime()<60000;
     const when=x.last_seen?new Date(x.last_seen).toLocaleString("sk-SK"):"Zatiaľ bez aktivity";
-    return `<div class="admin-player"><div><b>${escapeHtml(x.username||"Neznámy hráč")}</b><small>Posledná aktivita: ${escapeHtml(when)}</small></div><span class="admin-status ${online?"online":"offline"}">${online?"● ONLINE":"● OFFLINE"}</span></div>`;
+    const isAdmin=x.role==="admin";
+    const status=x.banned?'<span class="admin-status offline">⛔ ZABLOKOVANÝ</span>':`<span class="admin-status ${online?"online":"offline"}">${online?"● ONLINE":"● OFFLINE"}</span>`;
+    const btn=isAdmin?"":`<button type="button" data-ban="${escapeHtml(x.id)}" data-state="${x.banned?"0":"1"}" data-name="${escapeHtml(x.username||"")}" style="margin-left:10px;padding:6px 12px">${x.banned?"Odblokovať":"Zablokovať"}</button>`;
+    return `<div class="admin-player"><div><b>${escapeHtml(x.username||"Neznámy hráč")}</b><small>Zostatok: ${Number(x.balance||0).toLocaleString("sk-SK")} ◆ · Posledná aktivita: ${escapeHtml(when)}</small></div><div style="display:flex;align-items:center">${status}${btn}</div></div>`;
   }).join(""):(q?"Nenašiel sa žiadny hráč.":"Zatiaľ tu nie sú žiadne účty.");
 }
+$("#onlineList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-ban]");if(!b)return;
+  const ban=b.dataset.state==="1";
+  if(!confirm((ban?"Zablokovať":"Odblokovať")+" hráča "+b.dataset.name+"?"))return;
+  b.disabled=true;
+  const {error}=await db.rpc("admin_set_ban",{p_user:b.dataset.ban,p_banned:ban});
+  if(error){alert(error.message);b.disabled=false;return}
+  await loadAdmin();
+});
 async function loadAdmin(){
   try{
-    const [{data:cfg,error:ce},{data:all,error:ae}]=await Promise.all([
-      db.from("game_config").select("*").eq("id",1).single(),
-      db.from("profiles").select("username,last_seen").order("username")
-    ]);
-    if(ce)throw ce;if(ae)throw ae;
-    $("#chanceSlots").value=cfg.slots_win;$("#chanceRoulette").value=cfg.roulette_win;$("#chanceDice").value=cfg.dice_win;
+    const {data:all,error}=await db.from("profiles").select("id,username,last_seen,banned,balance,role").order("username");
+    if(error)throw error;
     adminPlayers=all||[];
-    const now=Date.now(),online=adminPlayers.filter(x=>x.last_seen&&now-new Date(x.last_seen).getTime()<60000).length;
+    const now=Date.now(),online=adminPlayers.filter(x=>!x.banned&&x.last_seen&&now-new Date(x.last_seen).getTime()<60000).length,banned=adminPlayers.filter(x=>x.banned).length;
     $("#adminTotal").textContent=adminPlayers.length.toLocaleString("sk-SK");
     $("#adminOnline").textContent=online.toLocaleString("sk-SK");
     $("#adminOffline").textContent=(adminPlayers.length-online).toLocaleString("sk-SK");
-    $("#adminSummary").textContent=`Registrované účty: ${adminPlayers.length} · Aktívni za poslednú minútu: ${online}`;
+    $("#adminSummary").textContent=`Registrované účty: ${adminPlayers.length} · Aktívni za poslednú minútu: ${online} · Zablokovaní: ${banned}`;
     renderAdminPlayers();
-  }catch(e){$("#adminSummary").textContent=e.message||"Nepodarilo sa načítať údaje vedenia.";$("#onlineList").textContent="Údaje hráčov sa nepodarilo načítať.";}
+  }catch(e){$("#adminSummary").textContent=e.message||"Nepodarilo sa načítať údaje vedenia.";$("#onlineList").textContent="Údaje hráčov sa nepodarilo načítať."}
 }
 $("#refreshAdmin").onclick=loadAdmin;
 $("#adminSearch").addEventListener("input",renderAdminPlayers);
@@ -637,12 +637,6 @@ async function loadLeaderboard(){
 }
 $("#refreshLeaderboard").onclick=loadLeaderboard;
 
-$("#saveConfig").onclick=async()=>{
-  const config={id:1,slots_win:Number($("#chanceSlots").value),roulette_win:Number($("#chanceRoulette").value),dice_win:Number($("#chanceDice").value)};
-  if(Object.values(config).slice(1).some(x=>!Number.isInteger(x)||x<0||x>100)){msg("#adminMsg","Zadaj celé čísla od 0 do 100.",0);return;}
-  const {error}=await db.from("game_config").upsert(config);
-  msg("#adminMsg",error?(error.message||"Chyba pri ukladaní."):"Nastavenia uložené.",error?0:1);
-};
 $("#authPass").addEventListener("keydown",e=>{if(e.key==="Enter")auth("login")});
 $("#logoutBtn").onclick=async()=>{if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}chatStarted=false;chatUser=null;await db.auth.signOut();showAuth();};
 function snd(seq){if(mute)return;try{AC=AC||new AudioContext();let t=AC.currentTime;
