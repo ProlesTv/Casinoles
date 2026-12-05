@@ -312,12 +312,91 @@ h1 small{color:#c7b995;-webkit-text-fill-color:#c7b995}
 .chat-online-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#65d58b;margin-right:6px;box-shadow:0 0 8px #65d58b}
 @media(max-width:720px){.chat-shell{grid-template-columns:1fr}.chat-side{display:none}#chatMessages{height:55vh;min-height:260px}.chat-compose{align-items:stretch}#chatSend{padding:10px 12px}}
 
-</style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="auth-card"><img class="christmas-logo auth-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes logo"><h2>CasinoLes</h2><p>Prihlás sa alebo si vytvor účet. Každý účet má vlastné virtuálne kredity.</p><input id="authUser" autocomplete="username" maxlength="24" placeholder="Používateľské meno"><input id="authPass" type="password" autocomplete="current-password" placeholder="Heslo (min. 8 znakov)"><div class="auth-actions"><button class="on" id="loginBtn">Prihlásiť sa</button><button id="registerBtn">Registrácia</button></div><button id="adminLoginBtn" style="width:100%;margin-top:8px">🔐 Prihlásenie vedenia</button><div class="auth-error" id="authError"></div></div></section><section class="auth-screen" id="adminScreen" style="display:none"><div class="auth-card"><img class="christmas-logo auth-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes logo">
-<h2>Panel vedenia</h2><p>Prihlásenie správcu kasína.</p>
-<input id="adminUser" type="email" autocomplete="username" placeholder="E-mail vedenia (napr. admin@casinoles.com)">
-<input id="adminPass" type="password" autocomplete="current-password" placeholder="Heslo vedenia">
-<div class="auth-actions"><button class="on" id="adminSubmit">Prihlásiť vedenie</button><button id="backLogin">Späť</button></div>
-<div class="auth-error" id="adminError"></div></div></section>
+
+/* ===== LOGIN PANEL REDESIGN ===== */
+#authScreen,#adminScreen{background:radial-gradient(ellipse at 15% 0%,rgba(24,105,66,.55),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(110,22,38,.3),transparent 50%),#050907;backdrop-filter:none;overflow-y:auto;padding:clamp(12px,4vw,32px)}
+.lg{width:min(940px,100%);margin:auto;position:relative;z-index:21;display:grid;grid-template-columns:1.05fr 1fr;border:1px solid rgba(233,198,107,.38);border-radius:24px;overflow:hidden;background:#0b120e;box-shadow:0 30px 90px #000c;animation:lgIn .5s cubic-bezier(.2,.8,.2,1) both}
+.lg-solo{width:min(440px,100%);grid-template-columns:1fr}
+@keyframes lgIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes lgSpin{to{transform:rotate(360deg)}}
+.lg-brand{padding:clamp(28px,4vw,44px);display:flex;flex-direction:column;justify-content:center;gap:16px;background:radial-gradient(circle at 15% 10%,rgba(233,198,107,.16),transparent 45%),linear-gradient(155deg,#0f3a27,#0a2418 60%,#3a1420);border-right:1px solid rgba(233,198,107,.22)}
+.lg-logo{width:min(100%,400px);height:auto;max-height:150px;object-fit:contain;margin:0 0 4px;display:block;filter:drop-shadow(0 8px 18px #0008)}
+.lg-hero{font:600 clamp(26px,3.4vw,34px)/1.15 Georgia,"Times New Roman",serif;color:#fff0c5}
+.lg-brand p{font:14px/1.6 Inter,system-ui,sans-serif;color:#cfd8cb;max-width:36ch}
+.lg-perks{list-style:none;padding:0;display:grid;gap:10px;margin-top:6px;font:13px/1.4 Inter,system-ui,sans-serif;color:#eadfbf}
+.lg-perks li{display:flex;gap:10px;align-items:baseline}
+.lg-perks li:before{content:"◆";color:var(--g);font-size:9px}
+.lg-form{padding:clamp(26px,4vw,44px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.lg-form h2{font:600 28px/1.2 Georgia,"Times New Roman",serif;color:#f4dfaa}
+.lg-sub{margin:6px 0 22px;color:#aaa18c;font:14px/1.5 Inter,system-ui,sans-serif}
+.lg-badge{width:48px;height:48px;display:grid;place-items:center;margin-bottom:18px;border-radius:50%;border:1px solid rgba(233,198,107,.5);background:#14100a;color:#e9c66b}
+.lg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:26px;border-radius:13px;background:#060b08;border:1px solid #ffffff14}
+.lg .lg-tabs button{background:transparent;border:0;padding:10px;border-radius:10px;color:#b9b09e;font:600 14px Inter,system-ui,sans-serif}
+.lg .lg-tabs button[aria-selected=true]{background:linear-gradient(120deg,#f7e7b0,#d6ad53 55%,#a97925);color:#211807}
+.lg button:hover:not(:disabled){transform:none;box-shadow:none}
+.lg-field{margin:0 0 16px}
+.lg-field>label{display:block;margin-bottom:7px;color:#d8cfb8;font:600 13px Inter,system-ui,sans-serif}
+.lg-hint{display:block;margin-top:6px;color:#9a917c;font:12px Inter,system-ui,sans-serif}
+.lg-hint[hidden],.lg-meter[hidden]{display:none}
+.lg input{width:100%;padding:13px 14px;border-radius:11px;border:1px solid #4a4230;background:#070c09;color:#f8f2e5;font:15px Inter,system-ui,sans-serif;transition:border-color .15s,box-shadow .15s}
+.lg input::placeholder{color:#6f6a5b}
+.lg input:focus{outline:0;border-color:#e0bc5c;box-shadow:0 0 0 3px rgba(224,188,92,.22)}
+.lg input:-webkit-autofill{-webkit-text-fill-color:#f8f2e5;box-shadow:0 0 0 40px #070c09 inset}
+.lg-input{position:relative}
+.lg-input input{padding-right:92px}
+.lg .lg-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:7px 10px;border:0;background:transparent;color:#d9bd6c;font:600 12px Inter,system-ui,sans-serif;border-radius:8px}
+.lg .lg-eye:hover:not(:disabled){transform:translateY(-50%);background:#ffffff0d}
+.lg-meter{margin:-6px 0 16px}
+.lg-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.lg-bars i{height:4px;border-radius:9px;background:#ffffff1c;transition:background .2s}
+.lg-meter[data-s="1"] i:nth-child(-n+1){background:#e07a6a}
+.lg-meter[data-s="2"] i:nth-child(-n+2){background:#e6b85a}
+.lg-meter[data-s="3"] i:nth-child(-n+3){background:#b9cf6a}
+.lg-meter[data-s="4"] i:nth-child(-n+4){background:#6fdc9b}
+.lg-meter small{display:block;margin-top:6px;color:#9a917c;font:12px Inter,system-ui,sans-serif}
+.lg .lg-submit{position:relative;width:100%;margin-top:6px;padding:14px 18px;border-radius:12px;border:1px solid #f1d78d;background:linear-gradient(120deg,#f7e7b0,#d6ad53 55%,#a97925);color:#211807;font:700 15px Inter,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 10px 26px -14px #e7c46a}
+.lg .lg-submit:hover:not(:disabled){filter:brightness(1.07);box-shadow:0 12px 30px -12px #e7c46a}
+.lg .lg-submit.is-loading{color:transparent;pointer-events:none}
+.lg .lg-submit.is-loading:disabled{opacity:.9}
+.lg-submit.is-loading:after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border:2px solid #211807;border-right-color:transparent;border-radius:50%;animation:lgSpin .7s linear infinite}
+.lg-error{margin:14px 0 0;padding:11px 13px;border:1px solid rgba(255,140,125,.4);border-radius:11px;background:rgba(120,25,25,.22);color:#ffb3a8;font:13px/1.5 Inter,system-ui,sans-serif;animation:lgIn .25s both}
+.lg-error:empty{display:none}
+.lg .lg-link{display:block;margin:20px auto 0;padding:8px 10px;border:0;background:transparent;color:#a99f8b;font:500 13px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.lg .lg-link:hover:not(:disabled){color:#f0d48a}
+@media(max-width:760px){.lg{grid-template-columns:1fr}.lg-brand{padding:22px 22px 18px;gap:8px;border-right:0;border-bottom:1px solid rgba(233,198,107,.22)}.lg-hero,.lg-perks{display:none}.lg-logo{max-height:90px;margin:0}.lg-brand p{font-size:13px}.lg-form{padding:24px 22px 26px}}
+@media(prefers-reduced-motion:reduce){.lg,.lg-error{animation:none}.lg-submit.is-loading:after{animation-duration:1.6s}}
+</style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
+<aside class="lg-brand">
+<img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
+<div class="lg-hero">CasinoLes</div>
+<p>Automat, ruleta, blackjack a kocky. Hrá sa len o virtuálne kredity, bez reálnych peňazí.</p>
+<ul class="lg-perks"><li>Štartovacie kredity pre každý nový účet</li><li>Bezplatný Christmas Lucky Wheel každých 24 hodín</li><li>Rebríček hráčov a live chat</li></ul>
+</aside>
+<div class="lg-form">
+<div class="lg-tabs" role="tablist" aria-label="Prihlásenie alebo registrácia"><button type="button" role="tab" id="tabLogin" aria-selected="true">Prihlásenie</button><button type="button" role="tab" id="tabRegister" aria-selected="false">Registrácia</button></div>
+<h2 id="lgTitle">Vitaj späť</h2>
+<p class="lg-sub" id="lgSub">Prihlás sa a pokračuj vo hre.</p>
+<form id="authForm" novalidate aria-labelledby="lgTitle">
+<div class="lg-field"><label for="authUser">Používateľské meno</label><input id="authUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" placeholder="napr. lucky_les"><small class="lg-hint" id="lgUserHint" hidden>3 až 24 znakov: písmená, čísla alebo _</small></div>
+<div class="lg-field"><label for="authPass">Heslo</label><div class="lg-input"><input id="authPass" type="password" autocomplete="current-password" placeholder="Aspoň 8 znakov"><button type="button" class="lg-eye" data-eye="authPass" aria-label="Zobraziť heslo" aria-pressed="false">Zobraziť</button></div></div>
+<div class="lg-meter" id="lgMeter" data-s="0" hidden><div class="lg-bars"><i></i><i></i><i></i><i></i></div><small id="lgMeterText">Aspoň 8 znakov.</small></div>
+<button type="submit" class="lg-submit" id="loginBtn"><span>Prihlásiť sa</span></button>
+<div class="lg-error" id="authError" role="alert"></div>
+</form>
+<button type="button" class="lg-link" id="adminLoginBtn">Prihlásenie vedenia</button>
+</div></div></section>
+<section class="auth-screen" id="adminScreen" style="display:none"><div class="lg lg-solo"><div class="lg-form">
+<div class="lg-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></div>
+<h2 id="admTitle">Panel vedenia</h2>
+<p class="lg-sub">Prihlásenie správcu kasína.</p>
+<form id="adminForm" novalidate aria-labelledby="admTitle">
+<div class="lg-field"><label for="adminUser">E-mail vedenia</label><input id="adminUser" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="admin@casinoles.com"></div>
+<div class="lg-field"><label for="adminPass">Heslo</label><div class="lg-input"><input id="adminPass" type="password" autocomplete="current-password" placeholder="Heslo vedenia"><button type="button" class="lg-eye" data-eye="adminPass" aria-label="Zobraziť heslo" aria-pressed="false">Zobraziť</button></div></div>
+<button type="submit" class="lg-submit" id="adminSubmit"><span>Prihlásiť vedenie</span></button>
+<div class="lg-error" id="adminError" role="alert"></div>
+</form>
+<button type="button" class="lg-link" id="backLogin">Späť na prihlásenie</button>
+</div></div></section>
 <section id="adminPanel" class="wrap" style="display:none;max-width:900px">
 <header><h1>CasinoLes<small>PANEL VEDENIA</small></h1><button id="adminLogout">Odhlásiť</button></header>
 <div class="admin-stats" id="adminStats">
@@ -517,7 +596,8 @@ async function showApp(user,data){
   if(data.banned){await db.auth.signOut();showAuth();$("#authError").textContent="Tvoj účet bol zablokovaný vedením.";return;}
   await touchOnline();applyState({balance:S});renderProfile();window.refreshWheel&&refreshWheel();
 }
-async function auth(action){
+async function auth(action){const btn=$("#loginBtn");btn.disabled=true;btn.classList.add("is-loading");try{await authCore(action)}finally{btn.disabled=false;btn.classList.remove("is-loading")}}
+async function authCore(action){
   const username=$("#authUser").value.trim(),password=$("#authPass").value;
   $("#authError").textContent="";
   if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){ $("#authError").textContent="Meno musí mať 3–24 znakov (písmená, čísla alebo _).";return; }
@@ -536,8 +616,6 @@ async function auth(action){
     await showApp(result.profile.username||username,result.profile);
   }catch(e){$("#authError").textContent=e.message||"Nastala chyba pri prihlasovaní.";}
 }
-$("#loginBtn").onclick=()=>auth("login");
-$("#registerBtn").onclick=()=>auth("register");
 $("#adminLoginBtn").onclick=()=>{$("#authScreen").style.display="none";$("#adminScreen").style.display="grid";};
 $("#backLogin").onclick=()=>{$("#adminScreen").style.display="none";$("#authScreen").style.display="grid";};
 $("#adminSubmit").onclick=async()=>{
@@ -637,7 +715,6 @@ async function loadLeaderboard(){
 }
 $("#refreshLeaderboard").onclick=loadLeaderboard;
 
-$("#authPass").addEventListener("keydown",e=>{if(e.key==="Enter")auth("login")});
 $("#logoutBtn").onclick=async()=>{if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}chatStarted=false;chatUser=null;await db.auth.signOut();showAuth();};
 function snd(seq){if(mute)return;try{AC=AC||new AudioContext();let t=AC.currentTime;
  seq.forEach(([f,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.value=f;
@@ -906,6 +983,46 @@ setInterval(()=>{touchOnline();if($("#adminPanel").style.display!=="none")loadAd
     makeFallingSnow();
   }
   window.addEventListener('load',makeFallingSnow,{once:true});
+})();
+</script>
+
+<script>
+(function(){
+  var g=function(id){return document.getElementById(id)},mode="login";
+  function setMode(m){
+    mode=m;var reg=m==="register";
+    g("tabLogin").setAttribute("aria-selected",String(!reg));
+    g("tabRegister").setAttribute("aria-selected",String(reg));
+    g("lgTitle").textContent=reg?"Vytvor si účet":"Vitaj späť";
+    g("lgSub").textContent=reg?"Každý účet má vlastné virtuálne kredity.":"Prihlás sa a pokračuj vo hre.";
+    g("loginBtn").firstElementChild.textContent=reg?"Vytvoriť účet":"Prihlásiť sa";
+    g("authPass").setAttribute("autocomplete",reg?"new-password":"current-password");
+    g("lgMeter").hidden=!reg;g("lgUserHint").hidden=!reg;g("authError").textContent="";
+  }
+  g("tabLogin").addEventListener("click",function(){setMode("login")});
+  g("tabRegister").addEventListener("click",function(){setMode("register")});
+  g("authForm").addEventListener("submit",function(e){e.preventDefault();auth(mode)});
+  g("adminForm").addEventListener("submit",function(e){e.preventDefault()});
+  g("authPass").addEventListener("input",function(){
+    var v=this.value,s=0;
+    if(v.length>=8)s++;if(v.length>=12)s++;
+    if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++;
+    if(/\d/.test(v)&&/[^A-Za-z0-9]/.test(v))s++;
+    g("lgMeter").dataset.s=v?String(s):"0";
+    g("lgMeterText").textContent=!v?"Aspoň 8 znakov.":v.length<8?"Ešte "+(8-v.length)+" znakov.":["","Prijateľné heslo.","Dobré heslo.","Silné heslo.","Veľmi silné heslo."][s];
+  });
+  document.querySelectorAll("[data-eye]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=g(b.dataset.eye),show=i.type==="password";
+      i.type=show?"text":"password";b.textContent=show?"Skryť":"Zobraziť";
+      b.setAttribute("aria-pressed",String(show));b.setAttribute("aria-label",show?"Skryť heslo":"Zobraziť heslo");
+    });
+  });
+  var ab=g("adminSubmit"),orig=ab.onclick;
+  if(orig)ab.onclick=async function(){
+    ab.disabled=true;ab.classList.add("is-loading");
+    try{await orig.call(ab)}finally{ab.disabled=false;ab.classList.remove("is-loading")}
+  };
 })();
 </script>
 </body></html>
