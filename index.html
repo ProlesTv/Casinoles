@@ -502,11 +502,13 @@ async function getProfile(){
   if(error)throw error;
   return {user,profile:data};
 }
-const save=async()=>{
-  if(!loggedIn)return;
-  const {error}=await db.rpc("save_my_account",{p_balance:S,p_stats:ST});
-  if(error)console.error("Uloženie účtu:",error.message);
-};
+const rpc=async(fn,args)=>{const {data,error}=await db.rpc(fn,args);if(error)throw error;return data};
+const save=async()=>{}; // zostatok už ukladá iba server
+function applyState(r){if(!r)return;S=Number(r.balance);if(r.stats)ST={...ST,...r.stats};
+ $("#bal").textContent=S.toLocaleString("sk-SK")+" ◆";$("#reset").classList.toggle("hide",S>=10);stats();renderProfile()}
+function showSpent(){$("#bal").textContent=(S-bet).toLocaleString("sk-SK")+" ◆";snd([[300,.05,"square"]])}
+function fx(win){if(win>bet){const b=$("#bal");snd(win>=bet*10?[[523,.12],[659,.12],[784,.12],[1047,.3]]:[[660,.08],[880,.15]]);if(win>=bet*10)confetti();b.classList.remove("up");void b.offsetWidth;b.classList.add("up")}}
+async function reloadAccount(){const r=await getProfile();if(r)applyState(r.profile)}
 async function touchOnline(){
   if(!loggedIn)return;
   const {data:{user}}=await db.auth.getUser();
@@ -520,7 +522,7 @@ async function showApp(user,data){
   $("#accountName").textContent=user;S=Number(data.balance??1000);ST={hry:0,vyhry:0,naj:0,xp:0,...(data.stats||{})};
   const {data:cfg}=await db.from("game_config").select("*").eq("id",1).maybeSingle();
   if(cfg)ODDS={slots_win:cfg.slots_win,roulette_win:cfg.roulette_win,dice_win:cfg.dice_win};
-  await touchOnline();bal();renderProfile();
+  await touchOnline();applyState({balance:S});renderProfile();window.refreshWheel&&refreshWheel();
 }
 async function auth(action){
   const username=$("#authUser").value.trim(),password=$("#authPass").value;
@@ -691,12 +693,7 @@ $("#setBet").onclick=()=>{
  if(value>S){alert("Nemáš dostatok kreditov na takúto stávku.");return}
  bet=value;$$("#bets button").forEach(x=>x.classList.remove("on"));field.value="";
 };
-function bal(d=0){if(!loggedIn)return;S+=d;const b=$("#bal");b.textContent=S.toLocaleString("sk-SK")+" ◆";
- if(d<0){ST.hry++;ST.xp+=-d/10;snd([[300,.05,"square"]])}
- else if(d>bet){ST.vyhry++;ST.naj=Math.max(ST.naj,d-bet);
-  snd(d>=bet*10?[[523,.12],[659,.12],[784,.12],[1047,.3]]:[[660,.08],[880,.15]]);if(d>=bet*10)confetti();
-  b.classList.remove("up");void b.offsetWidth;b.classList.add("up")}
- $("#reset").classList.toggle("hide",S>=10);stats();renderProfile();save()}
+function bal(){applyState({balance:S})}
 function msg(id,t,w){const e=$(id);e.textContent=t;e.className="msg "+(w===1?"win":w===0?"lose":"")}
 function pay(){if(S<bet){alert("Nemáš dosť kreditov na túto stávku.");return false}return true}
 [10,50,100,500].forEach(v=>{const b=document.createElement("button");b.textContent=v;b.className=v==bet?"on":"";
@@ -756,22 +753,19 @@ $('#chatRefresh').onclick=()=>startChat();
 
 $$(".tabs button").forEach(b=>b.onclick=()=>{if(busy)return;$$(".tabs button").forEach(x=>x.classList.toggle("on",x==b));
  $$(".table").forEach(t=>t.classList.toggle("hide",t.id!=b.dataset.t));if(b.dataset.t==="leaderboard")loadLeaderboard();if(b.dataset.t==="notifications")loadNotifications();if(b.dataset.t==="liveChat")startChat()});
-$("#reset").onclick=()=>{S=1000;bal()};
+$("#reset").onclick=async()=>{try{applyState(await rpc("refill_if_broke"))}catch(e){alert(e.message)}};
 
 /* AUTOMAT */
-const SY=["🍒","🍒","🍒","🍒","🍋","🍋","🍋","🔔","🔔","⭐","⭐","💎","7️⃣"],PAY={"🍒":5,"🍋":8,"🔔":12,"⭐":20,"💎":40,"7️⃣":100};
+const fail=(id,btn,e)=>{msg(id,e.message||"Chyba servera",0);busy=false;if(btn)$(btn).disabled=false};
 $("#spin").onclick=async()=>{
- if(busy||!pay())return;busy=true;bal(-bet);msg("#m1","");$("#spin").disabled=true;
- const rl=[...$$(".reel")],res=rl.map(()=>SY[R(SY.length)]);
- rl.forEach(r=>r.classList.add("spin"));
- const iv=setInterval(()=>rl.forEach(r=>{if(r.classList.contains("spin"))r.textContent=SY[R(SY.length)]}),70);
- for(let i=0;i<3;i++){await sleep(600+i*450);rl[i].classList.remove("spin");rl[i].textContent=res[i]}
- clearInterval(iv);
- let m=0;if(R(100)<ODDS.slots_win){
-    const symbol=SY[R(SY.length)];res[0]=res[1]=res[2]=symbol;rl.forEach((r)=>r.textContent=symbol);
-    m=PAY[symbol];
-  }
- if(m){bal(bet*m);msg("#m1","Výhra "+bet*m+" ◆ (×"+m+")",1);logGame("Automat","Výhra ×"+m,bet*m-bet)}else{msg("#m1","Skús znova…",0);logGame("Automat","Bez výhry",-bet)}
+ if(busy||!pay())return;busy=true;msg("#m1","");$("#spin").disabled=true;
+ let r;try{r=await rpc("play_slots",{p_bet:bet})}catch(e){return fail("#m1","#spin",e)}
+ showSpent();const rl=[...$$(".reel")],SY=["🍒","🍋","🔔","⭐","💎","7️⃣"];
+ rl.forEach(x=>x.classList.add("spin"));
+ const iv=setInterval(()=>rl.forEach(x=>{if(x.classList.contains("spin"))x.textContent=SY[R(SY.length)]}),70);
+ for(let i=0;i<3;i++){await sleep(600+i*450);rl[i].classList.remove("spin");rl[i].textContent=r.reels[i]}
+ clearInterval(iv);applyState(r);fx(r.win);
+ if(r.mult){msg("#m1","Výhra "+r.win+" ◆ (×"+r.mult+")",1);logGame("Automat","Výhra ×"+r.mult,r.win-r.bet)}else{msg("#m1","Skús znova…",0);logGame("Automat","Bez výhry",-r.bet)}
  busy=false;$("#spin").disabled=false};
 
 /* RULETA */
@@ -779,56 +773,47 @@ const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36],col=n=>n==0?"green
 let ch="red";
 $$("[data-c]").forEach(b=>b.onclick=()=>{if(busy)return;ch=b.dataset.c;$$("[data-c]").forEach(x=>x.classList.toggle("on",x==b))});
 $("#rspin").onclick=async()=>{
- if(busy||!pay())return;busy=true;bal(-bet);msg("#m2","");$("#rspin").disabled=true;
- let n=R(37),e=$("#rn");
-  if(R(100)<ODDS.roulette_win){
-    if(ch==="zero")n=0;
-    else {const options=REDS.filter(x=>ch==="red"?true:!REDS.includes(x));const blacks=Array.from({length:36},(_,i)=>i+1).filter(x=>!REDS.includes(x));
-      const pool=ch==="red"?REDS:blacks;n=pool[R(pool.length)];}
-  }
+ if(busy||!pay())return;busy=true;msg("#m2","");$("#rspin").disabled=true;
+ let r;try{r=await rpc("play_roulette",{p_bet:bet,p_choice:ch})}catch(e){return fail("#m2","#rspin",e)}
+ showSpent();const n=r.n,e=$("#rn");
  for(let i=0;i<22;i++){const t=R(37);e.textContent=t;e.className="num "+col(t);await sleep(50+i*i*1.1)}
  e.textContent=n;e.className="num "+col(n);
  const h=document.createElement("span");h.textContent=n;h.className=col(n);$("#hist").prepend(h);
- const c=col(n);let m=0;if(ch=="zero"&&n==0)m=36;else if(ch==c&&n!=0)m=2;
- if(m){bal(bet*m);msg("#m2","Padlo "+n+" – výhra "+bet*m+" ◆",1);logGame("Ruleta","Padlo "+n,bet*m-bet)}else{msg("#m2","Padlo "+n+" – bohužiaľ nie",0);logGame("Ruleta","Padlo "+n,-bet)}
+ applyState(r);fx(r.win);
+ if(r.mult){msg("#m2","Padlo "+n+" – výhra "+r.win+" ◆",1);logGame("Ruleta","Padlo "+n,r.win-r.bet)}else{msg("#m2","Padlo "+n+" – bohužiaľ nie",0);logGame("Ruleta","Padlo "+n,-r.bet)}
  busy=false;$("#rspin").disabled=false};
 
-/* BLACKJACK */
-let deck,P,D,live=false;
-const newDeck=()=>{const d=[];for(const s of["♠","♥","♦","♣"])for(const r of["A",2,3,4,5,6,7,8,9,10,"J","Q","K"])d.push({r,s});
- for(let i=d.length-1;i>0;i--){const j=R(i+1);[d[i],d[j]]=[d[j],d[i]]}return d};
-const val=h=>{let t=0,a=0;h.forEach(c=>{if(c.r=="A"){t+=11;a++}else t+=typeof c.r=="number"?c.r:10});while(t>21&&a--)t-=10;return t};
+/* BLACKJACK – balíček a ruky drží server */
+let P,D,live=false;
+const val=h=>{let t=0,a=0;h.forEach(c=>{if(!c)return;if(c.r=="A"){t+=11;a++}else t+=typeof c.r=="number"||/^\d+$/.test(c.r)?Number(c.r):10});while(t>21&&a--)t-=10;return t};
 const card=(c,hid)=>`<div class="c ${hid?"h":"r".repeat(c.s=="♥"||c.s=="♦")}">${hid?"?":c.r+c.s}</div>`;
 function draw(hide){$("#ph").innerHTML=P.map(c=>card(c)).join("");$("#pv").textContent="("+val(P)+")";
- $("#dh").innerHTML=D.map((c,i)=>card(c,hide&&i==1)).join("");$("#dv").textContent=hide?"":"("+val(D)+")"}
-function end(m,t,w){live=false;busy=false;if(m)bal(m);logGame("Blackjack",t,Number(m||0)-bet);msg("#m3",t,w);draw(false);
+ $("#dh").innerHTML=D.map(c=>c?card(c):card({},true)).join("");$("#dv").textContent=hide?"":"("+val(D)+")"}
+async function bjResult(r){
+ P=r.player;
+ if(!r.done){D=r.dealer;draw(true);$("#hit").disabled=$("#stand").disabled=false;return}
+ live=false;D=r.dealer.slice(0,2);draw(false);
+ for(let k=3;k<=r.dealer.length;k++){await sleep(600);D=r.dealer.slice(0,k);draw(false)}
+ applyState(r);fx(r.payout);logGame("Blackjack",r.text,r.payout-r.bet);msg("#m3",r.text,r.w);busy=false;
  ["#hit","#stand"].forEach(x=>$(x).disabled=true);$("#deal").disabled=false}
-$("#deal").onclick=()=>{
- if(busy||!pay())return;busy=true;live=true;bal(-bet);deck=newDeck();P=[deck.pop(),deck.pop()];D=[deck.pop(),deck.pop()];
- $("#deal").disabled=true;msg("#m3","");draw(true);
- if(val(P)==21){const bjD=val(D)==21;end(bjD?bet:Math.floor(bet*2.5),bjD?"Obaja blackjack – remíza":"BLACKJACK! 3:2",bjD?-1:1)}
- else{$("#hit").disabled=$("#stand").disabled=false}};
-$("#hit").onclick=()=>{if(!live)return;P.push(deck.pop());draw(true);if(val(P)>21)end(0,"Prestrelil si ("+val(P)+")",0);else if(val(P)==21)$("#stand").click()};
-$("#stand").onclick=async()=>{if(!live)return;live=false;["#hit","#stand"].forEach(x=>$(x).disabled=true);draw(false);
- while(val(D)<17){await sleep(600);D.push(deck.pop());draw(false)}
- const p=val(P),d=val(D);
- if(d>21||p>d)end(bet*2,"Vyhral si "+bet+" ◆"+(d>21?" – krupiér prestrelil":""),1);
- else if(p==d)end(bet,"Remíza – stávka vrátená",-1);else end(0,"Krupiér vyhráva ("+d+")",0)};
+const bjCall=async(fn,args,btn)=>{try{await bjResult(await rpc(fn,args))}catch(e){msg("#m3",e.message||"Chyba servera",0);busy=false;live=false;["#hit","#stand"].forEach(x=>$(x).disabled=true);$("#deal").disabled=false}};
+$("#deal").onclick=async()=>{
+ if(busy||!pay())return;busy=true;live=true;$("#deal").disabled=true;msg("#m3","");showSpent();
+ await bjCall("bj_start",{p_bet:bet})};
+$("#hit").onclick=async()=>{if(!live)return;$("#hit").disabled=$("#stand").disabled=true;await bjCall("bj_hit")};
+$("#stand").onclick=async()=>{if(!live)return;$("#hit").disabled=$("#stand").disabled=true;await bjCall("bj_stand")};
+
 /* KOCKY */
 let dc="under";const FA="⚀⚁⚂⚃⚄⚅";
 $$("[data-d]").forEach(b=>b.onclick=()=>{if(busy)return;dc=b.dataset.d;$$("[data-d]").forEach(x=>x.classList.toggle("on",x==b))});
 $("#roll").onclick=async()=>{
- if(busy||!pay())return;busy=true;bal(-bet);msg("#m4","");$("#roll").disabled=true;
- let a=R(6)+1,b=R(6)+1,e=[$("#d1"),$("#d2")];
-  if(R(100)<ODDS.dice_win){
-    if(dc==="seven"){a=R(6)+1;b=7-a;}
-    else if(dc==="under"){a=1;b=1;}
-    else {a=6;b=6;}
-  }
+ if(busy||!pay())return;busy=true;msg("#m4","");$("#roll").disabled=true;
+ let r;try{r=await rpc("play_dice",{p_bet:bet,p_choice:dc})}catch(e){return fail("#m4","#roll",e)}
+ showSpent();const e=[$("#d1"),$("#d2")];
  for(let i=0;i<14;i++){e.forEach(x=>{x.textContent=FA[R(6)];x.className="die shake"});snd([[200+R(200),.04,"triangle"]]);await sleep(80)}
- e[0].textContent=FA[a-1];e[1].textContent=FA[b-1];e.forEach(x=>x.className="die");
- const s=a+b;let m=0;if(dc=="seven"&&s==7)m=5;else if((dc=="under"&&s<7)||(dc=="over"&&s>7))m=2.2;
- if(m){bal(Math.floor(bet*m));msg("#m4","Súčet "+s+" – výhra "+Math.floor(bet*m)+" ◆",1);logGame("Kocky","Súčet "+s,Math.floor(bet*m)-bet)}else{msg("#m4","Súčet "+s+" – nevyšlo",0);logGame("Kocky","Súčet "+s,-bet)}
+ e[0].textContent=FA[r.a-1];e[1].textContent=FA[r.b-1];e.forEach(x=>x.className="die");
+ const sum=r.a+r.b;applyState(r);fx(r.win);
+ if(r.mult>0){msg("#m4","Súčet "+sum+" – výhra "+r.win+" ◆",1);logGame("Kocky","Súčet "+sum,r.win-r.bet)}else{msg("#m4","Súčet "+sum+" – nevyšlo",0);logGame("Kocky","Súčet "+sum,-r.bet)}
  busy=false;$("#roll").disabled=false};
 
 /* ZVUK A OVLÁDANIE */
@@ -844,7 +829,7 @@ async function loadNotifications(){
 }
 $("#redeemPromoBtn").onclick=async()=>{
  const code=$("#redeemPromoInput").value.trim().toUpperCase(),msg=$("#redeemPromoMsg");msg.textContent="";if(!code){msg.textContent="Najprv zadaj promo kód.";return;}
- try{const {data,error}=await db.rpc("redeem_promo_code",{p_code:code});if(error)throw error;const credits=Number(data?.credits??data??0);if(!Number.isFinite(credits)||credits<=0)throw new Error("Server vrátil neplatnú odmenu.");S+=credits;await save();bal();renderProfile();msg.textContent=`Úspešne! Pripísali sme ti ${credits.toLocaleString("sk-SK")} virtuálnych kreditov.`;$("#redeemPromoInput").value="";}catch(e){msg.textContent=e.message||"Promo kód sa nepodarilo uplatniť.";}
+ try{const {data,error}=await db.rpc("redeem_promo_code",{p_code:code});if(error)throw error;const credits=Number(data?.credits??data??0);if(!Number.isFinite(credits)||credits<=0)throw new Error("Server vrátil neplatnú odmenu.");await reloadAccount();msg.textContent=`Úspešne! Pripísali sme ti ${credits.toLocaleString("sk-SK")} virtuálnych kreditov.`;$("#redeemPromoInput").value="";}catch(e){msg.textContent=e.message||"Promo kód sa nepodarilo uplatniť.";}
 };
 $("#createPromoBtn").onclick=async()=>{
  const msg=$("#adminPromoMsg"),code=$("#adminPromoCode").value.trim().toUpperCase(),credits=Number($("#adminPromoCredits").value),maxUses=Number($("#adminPromoMax").value),expiry=$("#adminPromoExpiry").value;msg.textContent="";
@@ -866,43 +851,34 @@ setInterval(()=>{touchOnline();if($("#adminPanel").style.display!=="none")loadAd
 })();
 
 
-// CHRISTMAS LUCKY WHEEL — virtual credits only
+// CHRISTMAS LUCKY WHEEL — cooldown a výhra sú na serveri
 (()=>{
  const disc=$("#wheelDisc"),button=$("#spinWheel"),message=$("#wheelMessage"),cooldown=$("#wheelCooldown");
  if(!disc||!button)return;
  const prizes=[100,200,300,500,1000,50,150,250];
- const key=()=>`casinoles_christmas_spin_${($("#accountName").textContent||"guest").toLowerCase()}`;
- const DAY=24*60*60*1000;
  let rotation=0,spinning=false;
- function refresh(){
-   const last=Number(localStorage.getItem(key())||0),remaining=DAY-(Date.now()-last);
-   if(remaining>0){
-     button.disabled=true;
-     const hours=Math.floor(remaining/3600000),mins=Math.floor((remaining%3600000)/60000);
-     cooldown.textContent=`Ďalší bezplatný spin bude dostupný o ${hours} h ${mins} min.`;
-   }else{
-     button.disabled=false;
-     cooldown.textContent="Tvoj dnešný bezplatný spin je pripravený. Veľa šťastia!";
-   }
+ async function refresh(){
+   if(!loggedIn||spinning)return;
+   let sec=0;try{sec=Number(await rpc("wheel_status"))||0}catch(e){}
+   if(sec>0){button.disabled=true;const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);
+     cooldown.textContent=`Ďalší bezplatný spin bude dostupný o ${h} h ${m} min.`}
+   else{button.disabled=false;cooldown.textContent="Tvoj dnešný bezplatný spin je pripravený. Veľa šťastia!"}
  }
+ window.refreshWheel=refresh;
  button.addEventListener("click",async()=>{
    if(spinning||!loggedIn)return;
-   const last=Number(localStorage.getItem(key())||0);
-   if(Date.now()-last<DAY){refresh();return;}
    spinning=true;button.disabled=true;message.textContent="Koleso sa točí…";
-   const index=R(prizes.length),prize=prizes[index];
-   const segment=360/prizes.length;
-   const target=360*6+(360-(index*segment+segment/2));
-   rotation+=target;
+   let r;try{r=await rpc("claim_wheel")}catch(e){message.textContent=e.message||"Chyba servera";spinning=false;refresh();return}
+   const prize=Number(r.prize),index=Math.max(0,prizes.indexOf(prize)),segment=360/prizes.length;
+   rotation+=360*6+(360-(index*segment+segment/2));
    disc.style.transform=`rotate(${rotation}deg)`;
    await sleep(5400);
-   localStorage.setItem(key(),String(Date.now()));
-   S+=prize;await save();bal();renderProfile();
+   applyState(r);
    message.textContent=`🎉 Gratulujeme! Vyhral/a si ${prize.toLocaleString("sk-SK")} virtuálnych kreditov!`;
    if(prize>=500)confetti();
    spinning=false;refresh();
  });
- refresh();
+ setInterval(refresh,60000);
 })();
 
 </script>
