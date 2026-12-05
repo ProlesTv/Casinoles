@@ -738,8 +738,8 @@ $('#chatForm').addEventListener('submit',async e=>{
   if(!chatUser){$('#chatHint').textContent='Najprv sa prihlás a otvor Live Chat.';return;}
   chatSending=true;$('#chatSend').disabled=true;$('#chatHint').textContent='Odosielam…';
   try{
-    const {data,error}=await db.from('chat_messages').insert({user_id:chatUser.id,username:$('#accountName').textContent,message}).select('id,user_id,username,message,created_at').single();
-    if(error)throw error;appendChatMessage(data);field.value='';$('#chatHint').textContent='Správa odoslaná.';
+    const {data,error}=await db.rpc('send_chat_message',{p_message:message});
+    if(error)throw error;if(data&&data.error){$('#chatHint').textContent='🚫 '+data.error;return;}appendChatMessage(data);field.value='';$('#chatHint').textContent='Správa odoslaná.';
   }catch(err){$('#chatHint').textContent='Správu sa nepodarilo odoslať: '+(err.message||'skús znova');}
   finally{chatSending=false;$('#chatSend').disabled=false;field.focus();}
 });
@@ -812,7 +812,7 @@ $("#roll").onclick=async()=>{
 
 /* ZVUK A OVLÁDANIE */
 $("#mute").onclick=()=>{mute=!mute;$("#mute").textContent=mute?"🔇":"🔊"};
-document.addEventListener("keydown",e=>{if(e.code!="Space")return;e.preventDefault();document.activeElement.blur();
+document.addEventListener("keydown",e=>{if(e.code!="Space")return;if(e.target&&e.target.closest&&e.target.closest("input,textarea,select,[contenteditable]"))return;e.preventDefault();document.activeElement.blur();
  const t=$(".table:not(.hide) .big");if(t&&!t.disabled)t.click()});
 // Step 6: secure promo and notification RPC calls (SQL setup required)
 async function loadNotifications(){
