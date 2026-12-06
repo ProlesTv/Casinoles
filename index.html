@@ -536,7 +536,7 @@ body.bw-shake{animation:bwShake .5s}
 .plinko-wrap{max-width:620px;margin:0 auto 14px;border-radius:16px;border:1px solid rgba(245,196,81,.25);background:radial-gradient(ellipse at 50% 0,rgba(15,90,58,.55),rgba(0,0,0,.45));padding:6px;line-height:0}
 #plinkoCanvas{display:block;margin:0 auto;max-width:100%}
 #prisk button{flex:1 1 auto}
-#pcount button,#pspeed button{min-width:54px}
+#pspeed button{min-width:54px}
 @media(max-width:600px){#pspeed button{padding:9px 10px;font-size:13px}}
 #phist span{width:auto;min-width:44px;height:28px;padding:0 9px;border-radius:99px;font:700 12px system-ui;color:#fff}
 @media(max-width:600px){#prisk button{padding:9px 10px;font-size:13px}}
@@ -732,11 +732,10 @@ body.bw-shake{animation:bwShake .5s}
 <div class="pay">Blackjack vyplácaný 3:2 · krupiér stojí na 17</div></div>
 
 <div class="table hide" id="plinko"><div class="row" id="prisk" style="margin-bottom:14px"><button data-r="low">Nízke riziko</button><button data-r="med" class="on">Stredné riziko</button><button data-r="high">Vysoké riziko</button></div>
-<div class="row" id="pcount" style="margin-bottom:12px;align-items:center"><span class="lbl">Guľôčky</span><button data-n="1" class="on">1</button><button data-n="3">3</button><button data-n="5">5</button><button data-n="10">10</button></div>
 <div class="row" id="pspeed" style="margin-bottom:14px;align-items:center"><span class="lbl">Rýchlosť</span><button data-sp="vslow" class="on">🐌 Veľmi pomaly</button><button data-sp="slow">🐢 Pomaly</button><button data-sp="fast">🐇 Rýchlo</button></div>
 <div class="plinko-wrap"><canvas id="plinkoCanvas" aria-label="Plinko doska"></canvas></div>
-<button class="big" id="pdrop">PUSTIŤ GULIČKU</button><div class="msg" id="m5"></div><div class="hist" id="phist"></div>
-<div class="pay">Guľôčka padá cez 12 radov kolíkov a dopadne do jedného z 13 políčok. Vyššie riziko znamená menej výhier, ale oveľa väčšie extrémy. Výsledok určuje server.</div></div>
+<button class="big" id="pdrop">PRIDAŤ GULIČKU</button><div class="pay" id="pstat" style="min-height:18px;margin:8px 0 0"></div><div class="msg" id="m5"></div><div class="hist" id="phist"></div>
+<div class="pay">Každé kliknutie pridá jednu guľôčku a môžeš klikať, kým ostatné ešte padajú. Guľôčka padá cez 12 radov kolíkov a dopadne do jedného z 13 políčok. Vyššie riziko znamená menej výhier, ale oveľa väčšie extrémy. Výsledok určuje server.</div></div>
 <div class="table hide" id="dice"><div style="margin:8px 0 22px"><span class="die" id="d1">⚀</span><span class="die" id="d2">⚅</span></div>
 <div class="row"><button class="on" data-d="under">Pod 7 ×2,3</button> <button data-d="seven">Presne 7 ×5,7</button> <button data-d="over">Nad 7 ×2,3</button></div><br>
 <button class="big" id="roll">HODIŤ</button><div class="msg" id="m4"></div></div>
@@ -1036,7 +1035,7 @@ $('#chatForm').addEventListener('submit',async e=>{
 });
 $('#chatRefresh').onclick=()=>startChat();
 
-$$(".tabs button").forEach(b=>b.onclick=()=>{if(busy)return;$$(".tabs button").forEach(x=>x.classList.toggle("on",x==b));
+$$(".tabs button").forEach(b=>b.onclick=()=>{if(busy)return;if(window.plinkoBusy&&b.dataset.t!=="plinko"){const pm=$("#m5");if(pm)pm.textContent="Počkaj, kým dopadnú všetky guľôčky.";return}$$(".tabs button").forEach(x=>x.classList.toggle("on",x==b));
  $$(".table:not(.game-history)").forEach(t=>t.classList.toggle("hide",t.id!=b.dataset.t));const G=["slots","roul","bj","dice","mines","plinko"].includes(b.dataset.t);$(".bets").classList.toggle("hide",!G);$(".game-history").classList.toggle("hide",!G);if(b.dataset.t==="leaderboard")loadLeaderboard();if(b.dataset.t==="notifications")loadNotifications();if(b.dataset.t==="liveChat")startChat()});
 $("#reset").onclick=async()=>{try{applyState(await rpc("refill_if_broke"))}catch(e){alert(e.message)}};
 
@@ -1550,8 +1549,8 @@ setInterval(()=>{
       sp.vy+=520*dt;sp.x+=sp.vx*dt;sp.y+=sp.vy*dt}
     const sc=playScale();
     for(let n=balls.length-1;n>=0;n--){
-      const b=balls[n],f=b.fr;if(b.t0===null)b.t0=now;
-      const tau=(now-b.t0)/1000*sc;
+      const b=balls[n],f=b.fr;b.tau=(b.tau||0)+dt*sc;
+      const tau=b.tau;
       while(b.ei<f.ev.length&&f.ev[b.ei].t<=tau){
         const E=f.ev[b.ei++],ex=W/2+E.u*dx,ey=top+E.v*dx;b.sq=now;
         if(E.k==="peg"){
@@ -1580,49 +1579,58 @@ setInterval(()=>{
     if(!fr){flashes.set(target,performance.now());kick();onLand();return} /* poistka: výsledok sa vždy pripíše */
     balls.push({fr,ei:0,t0:null,x:W/2,y:top,onLand});kick();
   }
-  function updLabel(){if(busy)return;$("#pdrop").textContent=count>1?"PUSTIŤ ×"+count+" · "+nf(bet*count)+" ◆":"PUSTIŤ GULIČKU"}
-  function pick(sel,attr,fn){$$(sel+" button").forEach(b=>b.onclick=()=>{if(busy)return;fn(b.dataset[attr]);$$(sel+" button").forEach(x=>x.classList.toggle("on",x===b))})}
-  pick("#prisk","r",v=>{risk=v;draw(performance.now())});
-  pick("#pcount","n",v=>{count=+v;updLabel()});
-  pick("#pspeed","sp",v=>{speed=v});
+  let avail=0,pend=0,lastR=null,chain=Promise.resolve(),series=0,seriesN=0;
+  Object.defineProperty(window,"plinkoBusy",{get:()=>pend>0||balls.length>0});
+  const setBal=v=>{$("#bal").textContent=nf(v)+" ◆"};
+  function updLabel(){$("#pdrop").textContent="PRIDAŤ GULIČKU · "+nf(bet)+" ◆"}
+  function updStat(){
+    const st=$("#pstat");
+    if(pend>0)st.textContent="Na doske: "+pend+" · Séria: "+(series>=0?"+":"")+nf(series)+" ◆";
+    else if(seriesN>0)st.textContent="Séria hotová ("+seriesN+"×): čisto "+(series>=0?"+":"")+nf(series)+" ◆";
+    else st.textContent="";
+  }
+  function finish(){
+    updStat();
+    if(pend===0&&lastR){applyState(lastR);lastR=null}
+  }
+  function pick(sel,attr,fn,guard){$$(sel+" button").forEach(b=>b.onclick=()=>{
+    if(busy||(guard&&window.plinkoBusy))return;fn(b.dataset[attr]);$$(sel+" button").forEach(x=>x.classList.toggle("on",x===b))})}
+  pick("#prisk","r",v=>{risk=v;draw(performance.now())},true);
+  pick("#pspeed","sp",v=>{speed=v},false);
   document.addEventListener("click",e=>{if(e.target.closest("#bets,#setBet"))setTimeout(updLabel,0)});
-  $("#pdrop").onclick=async()=>{
+  $("#pdrop").onclick=()=>{
     if(busy)return;
-    const stake=bet,n=count;
-    if(S<stake*n){alert("Nemáš dosť kreditov na túto stávku ("+n+" × "+nf(stake)+" ◆).");return}
-    busy=true;msg("#m5","");$("#pdrop").disabled=true;
-    let disp=S,lastR=null,launched=0,landed=0,totalWin=0,errMsg=null;const pending=[];
-    const setBal=v=>{$("#bal").textContent=nf(v)+" ◆"};
-    for(let i=0;i<n;i++){
+    const stake=bet,rk=risk;
+    if(pend===0){avail=S;lastR=null;series=0;seriesN=0;$("#m5").textContent=""}
+    if(pend>=40){msg("#m5","Na doske môže byť naraz najviac 40 guľôčok.",-1);return}
+    if(avail<stake){msg("#m5","Nemáš dosť kreditov na ďalšiu guľôčku.",0);return}
+    avail-=stake;pend++;series-=stake;seriesN++;setBal(avail);snd([[300,.05,"square"]]);updStat();
+    chain=chain.then(async()=>{
       let r;
       try{
-        r=await rpc("play_plinko",{p_bet:stake,p_risk:risk});
+        r=await rpc("play_plinko",{p_bet:stake,p_risk:rk});
         if(!r||!Array.isArray(r.path)||r.path.length!==ROWS)throw new Error("Server vrátil neplatný výsledok.");
       }catch(e){
         const m=e&&e.message||"Chyba servera";
-        errMsg=/play_plinko|schema cache|does not exist/i.test(m)?"Plinko ešte nie je nastavené v Supabase. Spusti plinko.sql.":m;break;
+        avail+=stake;pend--;series+=stake;seriesN--;setBal(avail);
+        msg("#m5",/play_plinko|schema cache|does not exist/i.test(m)?"Plinko ešte nie je nastavené v Supabase. Spusti plinko.sql.":m,0);
+        finish();return;
       }
-      lastR=r;launched++;disp-=stake;setBal(disp);snd([[300,.05,"square"]]);
-      pending.push(new Promise(res=>addBall(r.path,()=>{
+      lastR=r;
+      addBall(r.path,()=>{
         const win=Number(r.win),mult=Number(r.mult);
-        landed++;totalWin+=win;disp+=win;setBal(disp);fx(win);
+        avail+=win;pend--;series+=win;setBal(avail);
+        const bl=$("#bal");bl.classList.remove("up");void bl.offsetWidth;bl.classList.add("up");
+        if(win>stake)snd(win>=stake*10?[[523,.12],[659,.12],[784,.12],[1047,.3]]:[[660,.08],[880,.15]]);
         logGame("Plinko","×"+fm(mult),win-stake);bigWin("Plinko",win,stake);
         const h=document.createElement("span");h.textContent="×"+fm(mult);h.style.background=col(mult);if(mult>=10)h.style.color="#2a1d00";
         const hb=$("#phist");hb.prepend(h);while(hb.children.length>14)hb.lastChild.remove();
-        if(n>1)msg("#m5","Padlo "+landed+" / "+launched+" · výplata zatiaľ "+nf(totalWin)+" ◆",-1);
-        res();
-      })));
-      if(i<n-1)await sleep(speed==="fast"?150:speed==="slow"?600:1000);
-    }
-    await Promise.all(pending);
-    if(lastR)applyState(lastR);
-    if(launched>0){
-      const net=totalWin-stake*launched;
-      if(launched===1){const m=Number(lastR.mult);msg("#m5",(totalWin>=stake?"Výhra ":"Späť ")+nf(totalWin)+" ◆ (×"+fm(m)+")",totalWin>=stake?1:0)}
-      else msg("#m5","Hotovo: "+launched+" guľôčok · výplata "+nf(totalWin)+" ◆ · čisto "+(net>=0?"+":"")+nf(net)+" ◆"+(errMsg?" ("+errMsg+")":""),net>=0?1:0);
-    }else msg("#m5",errMsg||"Chyba servera",0);
-    busy=false;$("#pdrop").disabled=false;updLabel();
+        msg("#m5","Padlo ×"+fm(mult)+" → "+nf(win)+" ◆ (stávka "+nf(stake)+" ◆)",win>=stake?1:0);
+        finish();
+      });
+    });
   };
+  updLabel();
   if(window.ResizeObserver)new ResizeObserver(()=>{if(layout())draw(performance.now())}).observe(box);
   else window.addEventListener("resize",()=>{if(layout())draw(performance.now())});
   document.querySelector('.tabs button[data-t="plinko"]').addEventListener("click",()=>setTimeout(()=>{if(layout())draw(performance.now());updLabel()},30));
