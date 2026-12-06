@@ -499,6 +499,38 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 @keyframes gempop{from{transform:scale(.7)}60%{transform:scale(1.1)}}@keyframes boom{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .mines-grid button.gem{animation:gempop .25s}.mines-grid.boom{animation:boom .35s}@media(prefers-reduced-motion:reduce){.mines-grid button.gem,.mines-grid.boom{animation:none}}
 .mines-grid button.gem{background:#0f4a33;border-color:#6ef0a0}.mines-grid button.bomb{background:#5a1420;border-color:#ff8b8b}.mines-grid button:disabled{opacity:1}
+
+/* CasinoLes – Big Win animácia + Live feed výhier */
+.winfeed{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:9px 14px;border:1px solid rgba(245,196,81,.35);border-radius:14px;background:linear-gradient(145deg,rgba(8,38,25,.9),rgba(0,0,0,.4));overflow:hidden;font:13px system-ui,sans-serif}
+.winfeed .wf-title{flex:none;color:var(--g);font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.winfeed .wf-list{display:flex;gap:8px;overflow:hidden;flex:1;min-width:0;mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.winfeed .wf-empty{color:var(--mu)}
+.wf-chip{flex:none;display:inline-flex;gap:6px;align-items:center;padding:5px 11px;border-radius:99px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.14);color:var(--tx);white-space:nowrap;animation:wfIn .5s both}
+.wf-chip b{color:var(--g)}.wf-chip .wf-amt{color:#6ef0a0;font-weight:700}.wf-chip small{color:var(--mu)}
+.wf-chip.mega{border-color:var(--g);box-shadow:0 0 18px -4px var(--g);background:rgba(245,196,81,.12)}
+@keyframes wfIn{from{opacity:0;transform:translateX(-24px) scale(.9)}}
+.bw-toast{position:fixed;right:16px;bottom:16px;z-index:100000;max-width:min(320px,calc(100vw - 32px));padding:12px 16px;border-radius:14px;background:#092719;border:1px solid var(--g);box-shadow:0 12px 40px #000a,0 0 30px -8px var(--g);font:14px system-ui,sans-serif;color:var(--tx);animation:bwToast 4.5s both;pointer-events:none}
+.bw-toast b{color:var(--g)}
+@keyframes bwToast{0%{opacity:0;transform:translateY(24px)}8%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(12px)}}
+.bw-overlay{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,rgba(245,196,81,.28),rgba(2,12,8,.82) 70%);cursor:pointer;animation:bwFade .35s both}
+.bw-overlay.out{animation:bwFadeOut .5s both}
+@keyframes bwFade{from{opacity:0}}@keyframes bwFadeOut{to{opacity:0}}
+.bw-card{text-align:center;padding:20px;animation:bwPop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bwPop{from{transform:scale(.2) rotate(-8deg);opacity:0}}
+.bw-rays{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,rgba(245,196,81,.22) 0 7deg,transparent 7deg 20deg);animation:bwSpin 14s linear infinite;pointer-events:none;mask-image:radial-gradient(circle,#000 0,transparent 55%);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 55%)}
+@keyframes bwSpin{to{transform:rotate(360deg)}}
+.bw-title{position:relative;font:900 clamp(40px,11vw,96px)/1 Georgia,serif;letter-spacing:.06em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(245,196,81,.55));animation:bwGlow 1s ease-in-out infinite alternate}
+.bw-overlay.mega .bw-title{font-size:clamp(46px,13vw,120px)}
+@keyframes bwGlow{to{filter:drop-shadow(0 6px 44px rgba(255,241,184,.95))}}
+.bw-amount{position:relative;margin-top:10px;font:800 clamp(34px,9vw,72px)/1.1 system-ui,sans-serif;color:#fff;text-shadow:0 4px 22px #000}
+.bw-sub{position:relative;margin-top:10px;font:600 clamp(14px,3.4vw,20px) system-ui,sans-serif;color:var(--mu)}
+.bw-sub b{color:var(--g)}
+.bw-coin{position:fixed;top:-60px;z-index:100001;pointer-events:none;animation:bwCoin linear forwards;filter:drop-shadow(0 4px 6px #0008)}
+@keyframes bwCoin{to{transform:translateY(112vh) rotate(720deg)}}
+body.bw-shake{animation:bwShake .5s}
+@keyframes bwShake{10%,50%,90%{transform:translate(-5px,2px)}30%,70%{transform:translate(5px,-3px)}}
+@media(max-width:600px){.winfeed .wf-title{font-size:12px}.bw-toast{right:10px;bottom:10px}}
+@media(prefers-reduced-motion:reduce){.bw-rays,.bw-title,body.bw-shake,.wf-chip{animation:none}.bw-coin{display:none}}
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
 <img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
@@ -551,6 +583,7 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 </div></section>
 <div class="wrap" id="app" style="visibility:hidden">
 <header><h1><img class="app-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.replaceWith('CasinoLes')"><small>Hra len o virtuálne kredity</small></h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="account">Účet: <b id="accountName">—</b></div><button id="logoutBtn">Odhlásiť</button><button id="mute" title="Zvuk">🔊</button><div class="bal" id="bal">0</div></div></header>
+<div class="winfeed" id="winFeed" aria-live="polite"><span class="wf-title">🔥 Live výhry</span><div class="wf-list" id="winFeedList"><span class="wf-empty">Čakáme na prvú veľkú výhru…</span></div></div>
 <div class="shell"><aside class="side"><nav class="tabs" aria-label="Hlavná navigácia"><div class="nav-label">Hry</div><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="mines">💣 Mines</button><div class="nav-label">Môj účet</div><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><div class="nav-label">Informácie</div><button data-t="rules">📖 Pravidlá</button><button data-t="faq">❓ Časté otázky</button><div class="nav-label">Event a komunita</div><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></nav><div class="stats" id="st"></div></aside><div class="stage">
 <section id="eventHero">
   <div class="eyebrow">CasinoLes presents · December 2026</div>
@@ -1001,7 +1034,7 @@ $("#spin").onclick=async()=>{
  rl.forEach(x=>x.classList.add("spin"));
  const iv=setInterval(()=>rl.forEach(x=>{if(x.classList.contains("spin"))x.textContent=SY[R(SY.length)]}),70);
  for(let i=0;i<3;i++){await sleep(600+i*450);rl[i].classList.remove("spin");rl[i].textContent=r.reels[i]}
- clearInterval(iv);applyState(r);fx(r.win);
+ clearInterval(iv);applyState(r);fx(r.win);bigWin("Automat",r.win,r.bet);
  if(r.mult==1){msg("#m1","Dve čerešne – stávka vrátená",-1);logGame("Automat","Vrátená stávka",0)}else if(r.mult){msg("#m1","Výhra "+r.win+" ◆ (×"+r.mult+")",1);logGame("Automat","Výhra ×"+r.mult,r.win-r.bet)}else{msg("#m1","Skús znova…",0);logGame("Automat","Bez výhry",-r.bet)}
  busy=false;$("#spin").disabled=false};
 
@@ -1016,7 +1049,7 @@ $("#rspin").onclick=async()=>{
  for(let i=0;i<22;i++){const t=R(37);e.textContent=t;e.className="num "+col(t);await sleep(50+i*i*1.1)}
  e.textContent=n;e.className="num "+col(n);
  const h=document.createElement("span");h.textContent=n;h.className=col(n);$("#hist").prepend(h);
- applyState(r);fx(r.win);
+ applyState(r);fx(r.win);bigWin("Ruleta",r.win,r.bet);
  if(r.mult){msg("#m2","Padlo "+n+" – výhra "+r.win+" ◆",1);logGame("Ruleta","Padlo "+n,r.win-r.bet)}else{msg("#m2","Padlo "+n+" – bohužiaľ nie",0);logGame("Ruleta","Padlo "+n,-r.bet)}
  busy=false;$("#rspin").disabled=false};
 
@@ -1031,7 +1064,7 @@ async function bjResult(r){
  if(!r.done){D=r.dealer;draw(true);$("#hit").disabled=$("#stand").disabled=false;return}
  live=false;D=r.dealer.slice(0,2);draw(false);
  for(let k=3;k<=r.dealer.length;k++){await sleep(600);D=r.dealer.slice(0,k);draw(false)}
- applyState(r);fx(r.payout);logGame("Blackjack",r.text,r.payout-r.bet);msg("#m3",r.text,r.w);busy=false;
+ applyState(r);fx(r.payout);logGame("Blackjack",r.text,r.payout-r.bet);bigWin("Blackjack",r.payout,r.bet);msg("#m3",r.text,r.w);busy=false;
  ["#hit","#stand"].forEach(x=>$(x).disabled=true);$("#deal").disabled=false}
 const bjCall=async(fn,args,btn)=>{try{await bjResult(await rpc(fn,args))}catch(e){msg("#m3",e.message||"Chyba servera",0);busy=false;live=false;["#hit","#stand"].forEach(x=>$(x).disabled=true);$("#deal").disabled=false}};
 $("#deal").onclick=async()=>{
@@ -1049,7 +1082,7 @@ $("#roll").onclick=async()=>{
  showSpent();const e=[$("#d1"),$("#d2")];
  for(let i=0;i<14;i++){e.forEach(x=>{x.textContent=FA[R(6)];x.className="die shake"});snd([[200+R(200),.04,"triangle"]]);await sleep(80)}
  e[0].textContent=FA[r.a-1];e[1].textContent=FA[r.b-1];e.forEach(x=>x.className="die");
- const sum=r.a+r.b;applyState(r);fx(r.win);
+ const sum=r.a+r.b;applyState(r);fx(r.win);bigWin("Kocky",r.win,r.bet);
  if(r.mult>0){msg("#m4","Súčet "+sum+" – výhra "+r.win+" ◆",1);logGame("Kocky","Súčet "+sum,r.win-r.bet)}else{msg("#m4","Súčet "+sum+" – nevyšlo",0);logGame("Kocky","Súčet "+sum,-r.bet)}
  busy=false;$("#roll").disabled=false};
 
@@ -1249,19 +1282,129 @@ document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventL
     var r=await call("mines_reveal",{p_index:i});if(!r)return;
     if(r.hit){applyState(r);finish(r,i);sound("bomb");grid.classList.remove("boom");void grid.offsetWidth;grid.classList.add("boom");say("Trafil si mínu. Stávka "+gBet+" ◆ je preč.",0);logGame("Mines","Mína",-gBet);return}
     gem(i);sound("gem",r.k||0);
-    if(r.over){applyState(r);finish(r,-1);mult.textContent=fmt(r.mult);winEl.textContent=kr(r.payout);say((r.capped?"Maximálna výhra 1 000×! Vyplatené ":"Všetky diamanty! Výhra ")+r.payout+" ◆",1);logGame("Mines",r.capped?"Max. výhra":"Všetky diamanty",r.payout-gBet);confetti();sound("win");return}
+    if(r.over){applyState(r);finish(r,-1);mult.textContent=fmt(r.mult);winEl.textContent=kr(r.payout);say((r.capped?"Maximálna výhra 1 000×! Vyplatené ":"Všetky diamanty! Výhra ")+r.payout+" ◆",1);logGame("Mines",r.capped?"Max. výhra":"Všetky diamanty",r.payout-gBet);confetti();bigWin("Mines",r.payout,gBet);sound("win");return}
     mult.textContent=fmt(r.mult);winEl.textContent=kr(Math.floor(gBet*r.mult));next.textContent=fmt(r.next);cash.disabled=false;say("Diamantov: "+r.k,2);
   });
   cash.addEventListener("click",async function(){
     if(!active||loading)return;
     var r=await call("mines_cashout");if(!r)return;
     applyState(r);finish(r,-1);mult.textContent=fmt(r.mult);winEl.textContent=kr(r.payout);say("Vybral si "+r.payout+" ◆ ("+fmt(r.mult)+")",1);
-    logGame("Mines",fmt(r.mult),r.payout-gBet);sound("cash");if(r.payout>=gBet*5){confetti();sound("win")}
+    logGame("Mines",fmt(r.mult),r.payout-gBet);bigWin("Mines",r.payout,gBet);sound("cash");if(r.payout>=gBet*5){confetti();sound("win")}
   });
   pick.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;m=+b.dataset.m;pick.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)})});
   document.querySelector('.tabs button[data-t="mines"]').addEventListener("click",load);
   $g("logoutBtn").addEventListener("click",function(){active=false;loaded=false;build(false);mult.textContent=fmt(1);winEl.textContent=kr(0);next.textContent="—";cash.disabled=true;startBtn.disabled=false;setPick(false);say("Vyber počet mín a začni.",2)});
   build(false);
 })();
+</script>
+
+<script>
+/* CasinoLes – Big Win animácia + Live feed výhier */
+const BW={BIG:10,MEGA:50,BIG_ABS:20000,MEGA_ABS:100000};
+let bwStarted=false,bwChannel=null,bwUserId=null,bwBusy=false,bwQueue=[];
+const bwFmt=n=>Number(n).toLocaleString("sk-SK");
+const bwReduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function bwFeedAdd(row,animate){
+  const list=$("#winFeedList");if(!list)return;
+  const empty=list.querySelector(".wf-empty");if(empty)empty.remove();
+  const chip=document.createElement("span");chip.className="wf-chip"+(row.tier==="mega"?" mega":"");
+  const ico=document.createElement("span");ico.textContent=row.tier==="mega"?"👑":"💰";
+  const name=document.createElement("b");name.textContent=row.username||"Hráč";
+  const game=document.createElement("small");game.textContent=row.game||"";
+  const amt=document.createElement("span");amt.className="wf-amt";amt.textContent="+"+bwFmt(row.win)+" ◆";
+  chip.append(ico,name,game,amt);
+  if(row.mult>1){const m=document.createElement("small");m.textContent="×"+(Math.round(row.mult*10)/10);chip.append(m)}
+  if(!animate)chip.style.animation="none";
+  list.prepend(chip);while(list.children.length>8)list.removeChild(list.lastChild);
+}
+function bwToast(row){
+  const t=document.createElement("div");t.className="bw-toast";
+  const b=document.createElement("b");b.textContent=row.username||"Hráč";
+  t.append("🎉 ",b," vyhral ");
+  const a=document.createElement("b");a.textContent=bwFmt(row.win)+" ◆";
+  t.append(a," v hre "+(row.game||"")+(row.mult>1?" (×"+(Math.round(row.mult*10)/10)+")":""));
+  document.body.append(t);setTimeout(()=>t.remove(),4600);
+}
+function bwCoins(n){
+  if(bwReduced())return;
+  const sy=["🪙","💰","◆","⭐"];
+  for(let i=0;i<n;i++){
+    const c=document.createElement("span");c.className="bw-coin";c.textContent=sy[R(sy.length)];
+    c.style.cssText=`left:${R(100)}vw;font-size:${18+R(22)}px;animation-duration:${1.6+R(18)/10}s;animation-delay:${R(100)/100}s`;
+    document.body.append(c);setTimeout(()=>c.remove(),4200);
+  }
+}
+function bwOverlay(tier,game,win,mult){
+  return new Promise(resolve=>{
+    const mega=tier==="mega";
+    const ov=document.createElement("div");ov.className="bw-overlay"+(mega?" mega":"");
+    ov.setAttribute("role","status");
+    const rays=document.createElement("div");rays.className="bw-rays";
+    const card=document.createElement("div");card.className="bw-card";
+    const title=document.createElement("div");title.className="bw-title";title.textContent=mega?"MEGA WIN":"BIG WIN";
+    const amt=document.createElement("div");amt.className="bw-amount";amt.textContent="0 ◆";
+    const sub=document.createElement("div");sub.className="bw-sub";
+    sub.append(game+" · ");const mb=document.createElement("b");mb.textContent="×"+(Math.round(mult*10)/10);sub.append(mb);
+    card.append(title,amt,sub);ov.append(rays,card);document.body.append(ov);
+    bwCoins(mega?110:60);
+    if(!bwReduced()&&mega){document.body.classList.add("bw-shake");setTimeout(()=>document.body.classList.remove("bw-shake"),550)}
+    try{snd(mega?[[523,.12,"triangle"],[659,.12,"triangle"],[784,.12,"triangle"],[1047,.18,"triangle"],[1319,.3,"triangle"]]:[[523,.1,"triangle"],[784,.12,"triangle"],[1047,.25,"triangle"]])}catch(e){}
+    const dur=bwReduced()?0:1600,t0=performance.now();
+    (function tick(now){
+      const k=dur?Math.min(1,(now-t0)/dur):1,e=1-Math.pow(1-k,3);
+      amt.textContent="+"+bwFmt(Math.round(win*e))+" ◆";
+      if(k<1)requestAnimationFrame(tick);
+    })(t0);
+    let closed=false;
+    const close=()=>{if(closed)return;closed=true;ov.classList.add("out");setTimeout(()=>{ov.remove();resolve()},450)};
+    ov.addEventListener("click",close);
+    setTimeout(close,mega?4800:3600);
+  });
+}
+async function bwPlayQueue(){
+  if(bwBusy)return;bwBusy=true;
+  while(bwQueue.length){const j=bwQueue.shift();await bwOverlay(j.tier,j.game,j.win,j.mult)}
+  bwBusy=false;
+}
+/* volaj po výhre: bigWin("Automat", výhra, stávka) */
+function bigWin(game,win,stake){
+  win=Number(win);stake=Number(stake)||1;
+  if(!Number.isFinite(win)||win<=0)return;
+  const mult=win/stake;
+  const tier=(mult>=BW.MEGA||win>=BW.MEGA_ABS)?"mega":(mult>=BW.BIG||win>=BW.BIG_ABS)?"big":null;
+  if(!tier)return;
+  bwQueue.push({tier,game,win,mult});bwPlayQueue();
+  const username=($("#accountName")&&$("#accountName").textContent)||"Hráč";
+  const row={username,game,win,mult,tier};
+  bwReportMine(row);
+}
+async function bwReportMine(row){
+  try{
+    const {error}=await db.rpc("report_big_win",{p_game:row.game,p_win:Math.round(row.win),p_mult:Math.round(row.mult*10)/10});
+    if(error)throw error; /* feed sa doplní cez realtime */
+  }catch(e){bwFeedAdd(row,true)} /* ak tabuľka v Supabase ešte nie je, ukáž aspoň vlastnú výhru lokálne */
+}
+async function bwStart(){
+  if(bwStarted)return;bwStarted=true;
+  try{const {data:{user}}=await db.auth.getUser();bwUserId=user&&user.id}catch(e){}
+  try{
+    const {data,error}=await db.from("big_wins").select("id,user_id,username,game,win,mult,created_at").order("created_at",{ascending:false}).limit(8);
+    if(error)throw error;
+    (data||[]).reverse().forEach(r=>bwFeedAdd({...r,win:Number(r.win),mult:Number(r.mult),tier:Number(r.mult)>=BW.MEGA||Number(r.win)>=BW.MEGA_ABS?"mega":"big"},false));
+    bwChannel=db.channel("casinoles-big-wins").on("postgres_changes",{event:"INSERT",schema:"public",table:"big_wins"},pl=>{
+      const r=pl.new||{};const row={...r,win:Number(r.win),mult:Number(r.mult),tier:Number(r.mult)>=BW.MEGA||Number(r.win)>=BW.MEGA_ABS?"mega":"big"};
+      bwFeedAdd(row,true);
+      if(!bwUserId||r.user_id!==bwUserId)bwToast(row);
+    }).subscribe();
+  }catch(e){/* tabuľka big_wins ešte neexistuje – feed ostane len lokálny */}
+}
+setInterval(()=>{
+  if(typeof loggedIn!=="undefined"&&loggedIn&&!bwStarted)bwStart();
+  if(typeof loggedIn!=="undefined"&&!loggedIn&&bwStarted){
+    bwStarted=false;bwUserId=null;if(bwChannel){db.removeChannel(bwChannel);bwChannel=null}
+    const l=$("#winFeedList");if(l)l.innerHTML='<span class="wf-empty">Čakáme na prvú veľkú výhru…</span>';
+  }
+},1000);
 </script>
 </body></html>
