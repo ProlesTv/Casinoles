@@ -366,84 +366,110 @@ h1 small{color:#c7b995;-webkit-text-fill-color:#c7b995}
 @media(max-width:760px){.lg{grid-template-columns:1fr}.lg-brand{padding:22px 22px 18px;gap:8px;border-right:0;border-bottom:1px solid rgba(233,198,107,.22)}.lg-hero,.lg-perks{display:none}.lg-logo{max-height:90px;margin:0}.lg-brand p{font-size:13px}.lg-form{padding:24px 22px 26px}}
 @media(prefers-reduced-motion:reduce){.lg,.lg-error{animation:none}.lg-submit.is-loading:after{animation-duration:1.6s}}
 
-/* ===== APP UI REDESIGN: top bar, sidebar, felt tables ===== */
+/* ===== APP LAYOUT (po prihlásení): hlavička · bočné menu · herná plocha ===== */
 body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -10%,rgba(24,105,66,.45),transparent 50%),radial-gradient(ellipse at 100% 0%,rgba(110,22,38,.18),transparent 45%);background-attachment:fixed}
-#app.wrap{max-width:1240px;padding:0 24px 56px}
-#app header{position:sticky;top:0;z-index:25;flex-wrap:nowrap;margin:0 -24px 24px;padding:12px 24px;background:rgba(6,11,8,.86);backdrop-filter:blur(14px);border-bottom:1px solid rgba(233,198,107,.18)}
-#app header h1{display:flex;align-items:center;gap:14px;background:none;-webkit-text-fill-color:currentColor;color:#f3d98d;font:600 24px Georgia,serif;letter-spacing:.02em}
-.app-logo{height:46px;width:auto;display:block}
-#app header h1 small{max-width:15ch;font:500 12px/1.35 Inter,system-ui,sans-serif;letter-spacing:.01em;color:#a99f8b;-webkit-text-fill-color:#a99f8b}
-#app header>div{flex-wrap:nowrap!important}
-#app header .bal{order:-1}
-#app .bal{padding:9px 18px;border-radius:12px;background:#0f1a13;border:1px solid rgba(233,198,107,.5);box-shadow:none;font:700 19px Inter,system-ui,sans-serif;color:#f3d98d;font-variant-numeric:tabular-nums}
-#app .account{padding:8px 12px;border-radius:10px;background:#ffffff08}
-.shell{display:grid;grid-template-columns:216px minmax(0,1fr);gap:24px;align-items:start}
-.stage{display:grid;gap:16px;min-width:0}
-.stage>*{margin:0}
-#app .tabs{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px;margin:0;padding:8px;border:1px solid rgba(233,198,107,.18);border-radius:18px;background:#0b130e;box-shadow:none}
-#app .tabs button{position:relative;width:100%;text-align:left;padding:11px 14px;border:0;border-radius:11px;background:transparent;color:#c9c0ac;font:600 14px Inter,system-ui,sans-serif;box-shadow:none;transform:none}
-#app .tabs button:hover:not(:disabled){background:#ffffff0a;color:#fff;transform:none;box-shadow:none}
-#app .tabs button.on,#app .tabs button.on:hover:not(:disabled){background:rgba(233,198,107,.14);color:#f3d98d;box-shadow:inset 3px 0 #e9c66b}
-#app .tabs button:nth-child(5){margin-top:12px}
-#app .tabs button:nth-child(5):before{content:"";position:absolute;left:14px;right:14px;top:-7px;height:1px;background:#ffffff14}
-#app #eventHero{padding:18px 24px;border-radius:18px;margin:0}
-#app #eventHero:after{font-size:64px}
-#app #eventHero h2{font-size:24px;margin:4px 0;max-width:80%}
-#app #eventHero p{max-width:80%}
-#app #eventHero .eyebrow,#app #eventHero .event-tag{text-transform:none;letter-spacing:.02em;font-size:12px}
-#app .stats{padding:12px 18px;gap:10px 26px;border-radius:16px;background:#0b130e;border:1px solid rgba(233,198,107,.16);font:12px Inter,system-ui,sans-serif;color:#a99f8b}
-#app .stats span{display:flex;flex-direction:column;gap:1px}
-#app .stats b{font:700 18px Inter,system-ui,sans-serif;color:#f3d98d;font-variant-numeric:tabular-nums}
-#app .xp{flex:1 1 140px;max-width:220px;height:6px}
-#app .bets{padding:10px 14px;justify-content:flex-start;border-radius:16px;background:#0b130e;border:1px solid rgba(233,198,107,.16);color:#a99f8b}
-#app #bets button{min-width:56px;padding:8px 14px;border-radius:99px}
-#app #bets button.on{background:linear-gradient(120deg,#f7e7b0,#d6ad53 55%,#a97925);color:#211807;border-color:#f1d78d}
-#app .custom-bet{margin-left:auto}
-#app .table{padding:clamp(20px,3vw,34px);border-radius:22px;background:#0b130e;border:1px solid rgba(233,198,107,.18);box-shadow:none}
-#app #slots,#app #roul,#app #bj,#app #dice{background:radial-gradient(ellipse at 50% 0%,#14412c,#0c2a1c 55%,#08170f);box-shadow:0 24px 60px -30px #000,inset 0 0 0 6px #08170f,inset 0 0 0 7px rgba(233,198,107,.18)}
-#app .table h2{font:600 26px Georgia,serif;color:#f4dfaa}
-#app .lbl,#app .profile-card .k,#app .profile-section-title{text-transform:none;letter-spacing:.02em;font-size:13px}
-#app .reels{gap:14px}
-#app .big{padding:14px 44px;border-radius:14px;font-weight:800;letter-spacing:.03em;text-transform:none}
-#app .game-history{border-radius:18px;background:#0b130e;border:1px solid rgba(233,198,107,.16)}
-#app .note{margin-top:28px}
-@media(max-width:860px){
-#app.wrap{padding:0 14px 40px}
-#app header{margin:0 -14px 14px;padding:10px 14px}
-.app-logo{height:36px}
-#app header h1 small,#app .account{display:none}
-.shell{grid-template-columns:1fr;gap:14px}
-#app .tabs{top:60px;z-index:20;flex-direction:row;overflow-x:auto;gap:6px;border-radius:14px;scrollbar-width:none}
-#app .tabs button{width:auto;flex:0 0 auto;white-space:nowrap}
-#app .tabs button:nth-child(5){margin:0}
-#app .tabs button:nth-child(5):before{display:none}
-#app .custom-bet{margin:6px 0 0}
-#app #eventHero h2,#app #eventHero p{max-width:78%}
-}
+#app .hide{display:none!important}
+#app.wrap{max-width:1180px;padding:0 24px 48px}
 
-/* ===== NOVÝ DIZAJN PO PRIHLÁSENÍ (len #app) ===== */
-#app.wrap{max-width:1100px;padding:0 20px 56px}
-#app header{position:sticky;top:12px;z-index:25;margin:16px 0 20px;padding:12px 20px;border-radius:22px;background:rgba(11,32,23,.92);backdrop-filter:blur(14px);border:1px solid rgba(233,198,107,.22);box-shadow:0 18px 40px -26px #000}
-#app .bal{border-radius:999px;background:#0B2017;border:1px solid #E9C66B;box-shadow:0 0 22px -10px #E9C66B}
-#app .account{background:transparent;padding:0}
-#app .shell{grid-template-columns:1fr;gap:16px}
-#app .tabs{position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:6px;border-radius:999px;background:#0B2017;border:1px solid rgba(233,198,107,.18)}
-#app .tabs button{width:auto;flex:0 0 auto;white-space:nowrap;text-align:center;padding:11px 20px;border-radius:999px;color:#D8D2BE}
-#app .tabs button:nth-child(5){margin-top:0}#app .tabs button:nth-child(5):before{display:none}
-#app .tabs button.on,#app .tabs button.on:hover:not(:disabled){background:#E9C66B;color:#1C1503;box-shadow:none}
-#app .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 16px;padding:16px 20px;border-radius:20px;background:#0F2A1E;border:1px solid rgba(233,198,107,.18)}
-#app .xp{grid-column:1/-1;max-width:none;height:6px}
-#app .bets{padding:0;background:transparent;border:0;justify-content:flex-start}
-#app #bets button{min-width:60px;padding:9px 16px;border-radius:999px;background:#0F2A1E;border:1px solid rgba(233,198,107,.3)}
+/* hlavička */
+#app header{position:sticky;top:10px;z-index:25;flex-wrap:nowrap;justify-content:space-between;gap:16px;margin:12px 0 20px;padding:10px 18px;border-radius:20px;background:rgba(11,32,23,.92);backdrop-filter:blur(14px);border:1px solid rgba(233,198,107,.22);box-shadow:0 18px 40px -26px #000}
+#app header h1{display:flex;align-items:center;gap:14px;min-width:0;background:none;-webkit-text-fill-color:currentColor;color:#f3d98d;font:600 24px Georgia,serif;letter-spacing:.02em}
+.app-logo{height:44px;width:auto;display:block}
+#app header h1 small{max-width:16ch;font:500 12px/1.35 Inter,system-ui,sans-serif;letter-spacing:.01em;color:#a99f8b;-webkit-text-fill-color:#a99f8b}
+#app header>div{flex-wrap:nowrap!important;flex:0 0 auto}
+#app header .bal{order:-1;white-space:nowrap;padding:8px 18px;border-radius:999px;background:#0B2017;border:1px solid #E9C66B;box-shadow:0 0 22px -10px #E9C66B;font:700 19px Inter,system-ui,sans-serif;color:#f3d98d;font-variant-numeric:tabular-nums}
+#app .account{padding:0;background:transparent;white-space:nowrap}
+#mute{order:1}#logoutBtn{order:2}
+
+/* rozloženie: bočný panel + herná plocha */
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:88px;display:grid;gap:14px;min-width:0}
+.stage{display:grid;gap:14px;min-width:0}
+.stage>*{margin:0}
+
+/* menu */
+#app .tabs{display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;margin:0;padding:10px;border:1px solid rgba(233,198,107,.18);border-radius:20px;background:#0B2017;box-shadow:none}
+.nav-label{padding:12px 12px 5px;color:#8f9a8a;font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.nav-label:first-child{padding-top:4px}
+#app .tabs button{width:100%;text-align:left;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:#D8D2BE;font:600 14px Inter,system-ui,sans-serif;box-shadow:none;transform:none}
+#app .tabs button:hover:not(:disabled){background:#ffffff0d;color:#fff;transform:none;box-shadow:none}
+#app .tabs button.on,#app .tabs button.on:hover:not(:disabled){background:rgba(233,198,107,.16);color:#f6dd96;box-shadow:inset 3px 0 #E9C66B}
+
+/* štatistiky hráča (v bočnom paneli) */
+#app .stats{display:grid;grid-template-columns:1fr;gap:10px;margin:0;padding:16px;border-radius:20px;background:#0F2A1E;border:1px solid rgba(233,198,107,.18);font:12px Inter,system-ui,sans-serif;color:#a99f8b}
+#app .stats:before{content:"Tvoj postup";color:#8f9a8a;font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+#app .stats span{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#app .stats b{font:700 16px Inter,system-ui,sans-serif;color:#f3d98d;font-variant-numeric:tabular-nums}
+#app .xp{width:auto;max-width:none;height:6px}
+
+/* vianočný banner – kompaktný pás */
+#app #eventHero{margin:0;padding:14px 20px;border-radius:18px}
+#app #eventHero:after{font-size:46px;right:22px}
+#app #eventHero .eyebrow{display:none}
+#app #eventHero h2{max-width:calc(100% - 90px);margin:0 0 2px;font-size:20px}
+#app #eventHero p{max-width:calc(100% - 90px);margin:0;font-size:12px;line-height:1.5}
+#app #eventHero .event-tag{margin-top:8px;padding:4px 10px;font-size:10px}
+
+/* stávky */
+#app .bets{justify-content:flex-start;gap:12px;margin:0;padding:10px 14px;border-radius:16px;background:#0B2017;border:1px solid rgba(233,198,107,.18);color:#a99f8b;font:600 13px Inter,system-ui,sans-serif}
+#app #bets{display:flex;gap:8px;flex-wrap:wrap}
+#app #bets button{min-width:58px;padding:8px 16px;border-radius:999px;background:#0F2A1E;border:1px solid rgba(233,198,107,.3)}
 #app #bets button.on{background:#E9C66B;color:#1C1503;border-color:#E9C66B}
+#app .custom-bet{margin:0 0 0 auto;flex-wrap:nowrap}
+#app .custom-bet input{width:150px;max-width:none}
 #app .custom-bet button,#app .history-heading button{border-radius:999px}
-#app .table{padding:clamp(22px,4vw,44px);border-radius:28px;background:#0F2A1E;border:1px solid rgba(233,198,107,.2);box-shadow:0 30px 60px -40px #000}
+
+/* herné panely */
+#app .table{padding:clamp(20px,3vw,36px);border-radius:24px;background:#0F2A1E;border:1px solid rgba(233,198,107,.2);box-shadow:0 30px 60px -40px #000}
 #app #slots,#app #roul,#app #bj,#app #dice{background:radial-gradient(ellipse at 50% 0%,#1B5C3C,#0F2A1E 72%);box-shadow:0 30px 60px -40px #000,inset 0 0 0 1px rgba(233,198,107,.25)}
+#app .table h2{font:600 26px Georgia,serif;color:#f4dfaa}
+#app .lbl{text-transform:none;letter-spacing:.02em;font-size:13px}
 #app .reel{width:min(26vw,140px);height:min(30vw,160px);border-radius:22px;box-shadow:0 0 0 3px #E9C66B,0 16px 30px -12px #000,inset 0 8px 18px rgba(0,0,0,.25)}
-#app .big{padding:16px 56px;border-radius:999px;background:#E9C66B!important;color:#1C1503!important;box-shadow:0 14px 30px -14px #E9C66B}
-#app .game-history{border-radius:24px;background:#0F2A1E;border:1px solid rgba(233,198,107,.18)}
+#app .big{padding:16px 56px;border-radius:999px;background:#E9C66B!important;color:#1C1503!important;box-shadow:0 14px 30px -14px #E9C66B;text-transform:none;letter-spacing:.03em}
+#app .game-history{padding:18px 22px;border-radius:20px;background:#0F2A1E;border:1px solid rgba(233,198,107,.18)}
 #app .profile-card,#app .promo-card,#app .admin-stat{border-radius:20px;background:#12331F}
-@media(max-width:860px){#app header{top:8px;margin:8px 0 14px;padding:10px 14px}#app .tabs{top:auto}#app .big{width:100%;padding:15px 20px}}
+#app .note{margin-top:28px}
+
+/* tablet + mobil: menu hore, štatistiky na koniec */
+@media(max-width:900px){
+#app.wrap{padding:0 14px 40px}
+#app header{top:8px;margin:8px 0 14px;padding:8px 12px;gap:10px}
+.app-logo{height:34px}
+#app header h1 small,#app .account{display:none}
+#app header .bal{padding:7px 14px;font-size:17px}
+.shell{display:flex;flex-direction:column;gap:14px}
+.side{display:contents}
+#app .tabs{order:1;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px;border-radius:20px}
+.nav-label{display:none}
+#app .tabs button{width:auto;flex:0 0 auto;text-align:center;white-space:nowrap;padding:9px 14px;border-radius:999px}
+#app .tabs button.on,#app .tabs button.on:hover:not(:disabled){background:#E9C66B;color:#1C1503;box-shadow:none}
+.stage{order:2}
+#app .stats{order:3;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;padding:14px}
+#app .stats:before{display:none}
+#app .stats span{flex-direction:column;align-items:flex-start;gap:2px;font-size:11px}
+#app .xp{grid-column:1/-1;order:5}
+#app .custom-bet{margin:0}
+#app .big{width:100%;padding:15px 20px}
+}
+@media(max-width:600px){
+#app header{gap:8px;padding:8px 10px}
+#app header h1{flex:1 1 auto;overflow:hidden;font-size:20px}
+#app header .bal{padding:6px 12px;font-size:16px}
+#app header button{padding:8px 11px;font-size:12px}
+#app .tabs{gap:5px;padding:6px;border-radius:18px}
+#app .tabs button{padding:8px 11px;font-size:12.5px}
+#app #eventHero{padding:12px 14px}
+#app #eventHero h2{font-size:17px;max-width:calc(100% - 64px)}
+#app #eventHero:after{font-size:36px;right:14px}
+#app #eventHero p,#app #eventHero .event-tag{display:none}
+#app .bets{padding:10px 12px;gap:8px}
+#app #bets{flex:1 1 auto}
+#app #bets button{min-width:0;flex:1 1 0;padding:8px 6px}
+#app .custom-bet{flex:1 1 100%;display:flex}
+#app .custom-bet input{flex:1;width:auto;min-width:0}
+#app .stats span{font-size:10px}
+#app .stats b{font-size:14px}
+}
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
 <img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
@@ -496,14 +522,14 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 </div></section>
 <div class="wrap" id="app" style="visibility:hidden">
 <header><h1><img class="app-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.replaceWith('CasinoLes')"><small>Hra len o virtuálne kredity</small></h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="account">Účet: <b id="accountName">—</b></div><button id="logoutBtn">Odhlásiť</button><button id="mute" title="Zvuk">🔊</button><div class="bal" id="bal">0</div></div></header>
+<div class="shell"><aside class="side"><nav class="tabs" aria-label="Hlavná navigácia"><div class="nav-label">Hry</div><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><div class="nav-label">Môj účet</div><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><div class="nav-label">Event a komunita</div><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></nav><div class="stats" id="st"></div></aside><div class="stage">
 <section id="eventHero">
   <div class="eyebrow">CasinoLes presents · December 2026</div>
   <h2>Vianočné kúzlo je tu!</h2>
   <p>Osláv sviatky s CasinoLes. Roztoč Christmas Lucky Wheel a získaj virtuálne kredity do svojho účtu.</p>
   <span class="event-tag">❄ VIANOČNÝ EVENT 2026 · LEN VIRTUÁLNE KREDITY</span>
 </section>
-<div class="stats" id="st"></div>
-<div class="shell"><div class="tabs"><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></div><div class="stage">
+
 
 <div class="table hide" id="profile">
   <div class="lbl">CasinoLes • Osobná zóna</div>
