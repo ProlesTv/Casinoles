@@ -531,6 +531,13 @@ body.bw-shake{animation:bwShake .5s}
 @keyframes bwShake{10%,50%,90%{transform:translate(-5px,2px)}30%,70%{transform:translate(5px,-3px)}}
 @media(max-width:600px){.winfeed .wf-title{font-size:12px}.bw-toast{right:10px;bottom:10px}}
 @media(prefers-reduced-motion:reduce){.bw-rays,.bw-title,body.bw-shake,.wf-chip{animation:none}.bw-coin{display:none}}
+
+/* CasinoLes – Plinko */
+.plinko-wrap{max-width:620px;margin:0 auto 14px;border-radius:16px;border:1px solid rgba(245,196,81,.25);background:radial-gradient(ellipse at 50% 0,rgba(15,90,58,.55),rgba(0,0,0,.45));padding:6px;line-height:0}
+#plinkoCanvas{display:block;margin:0 auto;max-width:100%}
+#prisk button{flex:1 1 auto}
+#phist span{width:auto;min-width:44px;height:28px;padding:0 9px;border-radius:99px;font:700 12px system-ui;color:#fff}
+@media(max-width:600px){#prisk button{padding:9px 10px;font-size:13px}}
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
 <img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
@@ -584,7 +591,7 @@ body.bw-shake{animation:bwShake .5s}
 <div class="wrap" id="app" style="visibility:hidden">
 <header><h1><img class="app-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.replaceWith('CasinoLes')"><small>Hra len o virtuálne kredity</small></h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="account">Účet: <b id="accountName">—</b></div><button id="logoutBtn">Odhlásiť</button><button id="mute" title="Zvuk">🔊</button><div class="bal" id="bal">0</div></div></header>
 <div class="winfeed" id="winFeed" aria-live="polite"><span class="wf-title">🔥 Live výhry</span><div class="wf-list" id="winFeedList"><span class="wf-empty">Čakáme na prvú veľkú výhru…</span></div></div>
-<div class="shell"><aside class="side"><nav class="tabs" aria-label="Hlavná navigácia"><div class="nav-label">Hry</div><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="mines">💣 Mines</button><div class="nav-label">Môj účet</div><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><div class="nav-label">Informácie</div><button data-t="rules">📖 Pravidlá</button><button data-t="faq">❓ Časté otázky</button><div class="nav-label">Event a komunita</div><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></nav><div class="stats" id="st"></div></aside><div class="stage">
+<div class="shell"><aside class="side"><nav class="tabs" aria-label="Hlavná navigácia"><div class="nav-label">Hry</div><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="mines">💣 Mines</button><button data-t="plinko">🔻 Plinko</button><div class="nav-label">Môj účet</div><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><div class="nav-label">Informácie</div><button data-t="rules">📖 Pravidlá</button><button data-t="faq">❓ Časté otázky</button><div class="nav-label">Event a komunita</div><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></nav><div class="stats" id="st"></div></aside><div class="stage">
 <section id="eventHero">
   <div class="eyebrow">CasinoLes presents · December 2026</div>
   <h2>Vianočné kúzlo je tu!</h2>
@@ -722,6 +729,10 @@ body.bw-shake{animation:bwShake .5s}
 <button class="big" id="deal">ROZDAŤ</button> <button id="hit" disabled>Ťahať</button> <button id="stand" disabled>Stačí</button>
 <div class="pay">Blackjack vyplácaný 3:2 · krupiér stojí na 17</div></div>
 
+<div class="table hide" id="plinko"><div class="row" id="prisk" style="margin-bottom:14px"><button data-r="low">Nízke riziko</button><button data-r="med" class="on">Stredné riziko</button><button data-r="high">Vysoké riziko</button></div>
+<div class="plinko-wrap"><canvas id="plinkoCanvas" aria-label="Plinko doska"></canvas></div>
+<button class="big" id="pdrop">PUSTIŤ GULIČKU</button><div class="msg" id="m5"></div><div class="hist" id="phist"></div>
+<div class="pay">Guľôčka padá cez 12 radov kolíkov a dopadne do jedného z 13 políčok. Vyššie riziko znamená menej výhier, ale oveľa väčšie extrémy. Výsledok určuje server.</div></div>
 <div class="table hide" id="dice"><div style="margin:8px 0 22px"><span class="die" id="d1">⚀</span><span class="die" id="d2">⚅</span></div>
 <div class="row"><button class="on" data-d="under">Pod 7 ×2,3</button> <button data-d="seven">Presne 7 ×5,7</button> <button data-d="over">Nad 7 ×2,3</button></div><br>
 <button class="big" id="roll">HODIŤ</button><div class="msg" id="m4"></div></div>
@@ -1022,7 +1033,7 @@ $('#chatForm').addEventListener('submit',async e=>{
 $('#chatRefresh').onclick=()=>startChat();
 
 $$(".tabs button").forEach(b=>b.onclick=()=>{if(busy)return;$$(".tabs button").forEach(x=>x.classList.toggle("on",x==b));
- $$(".table:not(.game-history)").forEach(t=>t.classList.toggle("hide",t.id!=b.dataset.t));const G=["slots","roul","bj","dice","mines"].includes(b.dataset.t);$(".bets").classList.toggle("hide",!G);$(".game-history").classList.toggle("hide",!G);if(b.dataset.t==="leaderboard")loadLeaderboard();if(b.dataset.t==="notifications")loadNotifications();if(b.dataset.t==="liveChat")startChat()});
+ $$(".table:not(.game-history)").forEach(t=>t.classList.toggle("hide",t.id!=b.dataset.t));const G=["slots","roul","bj","dice","mines","plinko"].includes(b.dataset.t);$(".bets").classList.toggle("hide",!G);$(".game-history").classList.toggle("hide",!G);if(b.dataset.t==="leaderboard")loadLeaderboard();if(b.dataset.t==="notifications")loadNotifications();if(b.dataset.t==="liveChat")startChat()});
 $("#reset").onclick=async()=>{try{applyState(await rpc("refill_if_broke"))}catch(e){alert(e.message)}};
 
 /* AUTOMAT */
@@ -1406,5 +1417,120 @@ setInterval(()=>{
     const l=$("#winFeedList");if(l)l.innerHTML='<span class="wf-empty">Čakáme na prvú veľkú výhru…</span>';
   }
 },1000);
+</script>
+
+<script>
+/* CasinoLes – Plinko (výsledok určuje Supabase funkcia play_plinko) */
+(function(){
+  const ROWS=12;
+  const TB={low:[9.5,2.9,1.5,1.3,1.1,0.9,0.6,0.9,1.1,1.3,1.5,2.9,9.5],
+            med:[31,10,3.8,1.9,1.1,0.5,0.4,0.5,1.1,1.9,3.8,10,31],
+            high:[160,23,7.8,1.9,0.7,0.2,0.2,0.2,0.7,1.9,7.8,23,160]};
+  let risk="med",flash=null,hit=null,ball=null,raf=0;
+  const cv=$("#plinkoCanvas"),ctx=cv.getContext("2d"),box=cv.parentElement;
+  let W=0,H=0,dx=0,top=0,dy=0,slotTop=0,slotH=0,pegR=0,ballR=0;
+  const reduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fm=m=>String(m).replace(".",",");
+  const col=m=>m<1?"#6b2b2b":m<2?"#8a6f1f":m<10?"#c77d1a":"#f5c451";
+  function layout(){
+    const w=Math.min(box.clientWidth-12,620);if(!(w>60))return false;
+    W=w;H=Math.round(W*.92);const d=window.devicePixelRatio||1;
+    cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(d,0,0,d,0,0);
+    dx=W/14;pegR=Math.max(2.5,dx*.09);ballR=Math.max(5,dx*.27);slotH=Math.max(26,W*.075);top=ballR*2+10;
+    dy=(H-top-slotH-6)/(ROWS-.3);slotTop=top+(ROWS-1)*dy+dy*.7;return true;
+  }
+  const px=(i,j)=>W/2+(j-i/2)*dx, py=i=>top+i*dy, sx=k=>W/2+(k-6)*dx;
+  function draw(now){
+    if(!W&&!layout())return;
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<ROWS;i++)for(let j=0;j<=i;j++){
+      const x=px(i,j),y=py(i);let g=0;
+      if(hit&&hit.i===i&&hit.j===j){g=Math.max(0,1-(now-hit.t)/260)}
+      ctx.beginPath();ctx.arc(x,y,pegR*(1+g*.9),0,7);
+      ctx.fillStyle=g>0?"rgba(255,226,140,"+(.6+g*.4)+")":"rgba(255,255,255,.82)";
+      if(g>0){ctx.shadowColor="#f5c451";ctx.shadowBlur=12*g}
+      ctx.fill();ctx.shadowBlur=0;
+    }
+    const m=TB[risk];
+    for(let k=0;k<13;k++){
+      let sc=1,lift=0;
+      if(flash&&flash.k===k){const a=Math.max(0,1-(now-flash.t)/900);sc=1+.12*a;lift=-4*a}
+      const w=dx*.92*sc,h=slotH*sc,x=sx(k)-w/2,y=slotTop+lift;
+      ctx.fillStyle=col(m[k]);
+      ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,6):ctx.rect(x,y,w,h);ctx.fill();
+      if(flash&&flash.k===k&&now-flash.t<900){ctx.strokeStyle="rgba(255,255,255,"+(1-(now-flash.t)/900)+")";ctx.lineWidth=2;ctx.stroke()}
+      ctx.fillStyle=m[k]>=10?"#2a1d00":"#fff";ctx.font="700 "+Math.max(8,Math.round(dx*.3))+"px system-ui,sans-serif";
+      ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(fm(m[k]),sx(k),y+h/2);
+    }
+    if(ball){
+      ctx.beginPath();ctx.arc(ball.x,ball.y,ballR,0,7);
+      const g=ctx.createRadialGradient(ball.x-ballR*.3,ball.y-ballR*.3,ballR*.1,ball.x,ball.y,ballR);
+      g.addColorStop(0,"#fff6cc");g.addColorStop(.5,"#f5c451");g.addColorStop(1,"#b8860b");
+      ctx.fillStyle=g;ctx.shadowColor="rgba(245,196,81,.8)";ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;
+    }
+  }
+  function loop(now){
+    draw(now);
+    const active=ball||(flash&&now-flash.t<900)||(hit&&now-hit.t<260);
+    raf=active?requestAnimationFrame(loop):0;
+  }
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+  function animate(path){
+    return new Promise(res=>{
+      if(!W&&!layout()){res();return}
+      const ks=[0];for(let i=0;i<ROWS;i++)ks.push(ks[i]+path[i]);
+      const off=pegR+ballR,P=[{x:W/2,y:top-dy*.9}];
+      for(let i=0;i<ROWS;i++)P.push({x:px(i,ks[i]),y:py(i)-off});
+      P.push({x:sx(ks[ROWS]),y:slotTop+slotH/2});
+      const fast=reduced(),SEG=fast?35:135,LAST=fast?60:230;
+      let s=0,t0=null;
+      function step(now){
+        if(t0===null)t0=now;
+        const dur=s===P.length-2?LAST:SEG,t=Math.min(1,(now-t0)/dur),a=P[s],b=P[s+1];
+        const e=t*t*.65+t*.35,hop=s>=1&&s<P.length-2&&!fast?dy*.32*Math.sin(Math.PI*t):0;
+        ball={x:a.x+(b.x-a.x)*(s===0?t:t),y:a.y+(b.y-a.y)*e-hop};
+        draw(now);
+        if(t>=1){
+          s++;t0=now;
+          if(s>=1&&s<=ROWS){hit={i:s-1,j:ks[s-1],t:now};snd([[420+R(260),.03,"triangle"]])}
+          if(s>P.length-2){ball=null;flash={k:ks[ROWS],t:now};kick();res();return}
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  $$("#prisk button").forEach(b=>b.onclick=()=>{
+    if(busy)return;risk=b.dataset.r;
+    $$("#prisk button").forEach(x=>x.classList.toggle("on",x===b));draw(performance.now());
+  });
+  $("#pdrop").onclick=async()=>{
+    if(busy||!pay())return;
+    busy=true;msg("#m5","");$("#pdrop").disabled=true;
+    const stake=bet;let r;
+    try{
+      r=await rpc("play_plinko",{p_bet:stake,p_risk:risk});
+      if(!r||!Array.isArray(r.path)||r.path.length!==ROWS)throw new Error("Server vrátil neplatný výsledok.");
+    }catch(e){
+      busy=false;$("#pdrop").disabled=false;
+      const m=e&&e.message||"Chyba servera";
+      msg("#m5",/play_plinko|schema cache|does not exist/i.test(m)?"Plinko ešte nie je nastavené v Supabase. Spusti plinko.sql.":m,0);return;
+    }
+    showSpent();
+    await animate(r.path);
+    applyState(r);fx(r.win);
+    const mult=Number(r.mult),win=Number(r.win);
+    if(win>=stake)msg("#m5","Výhra "+win.toLocaleString("sk-SK")+" ◆ (×"+fm(mult)+")",1);
+    else msg("#m5","Späť "+win.toLocaleString("sk-SK")+" ◆ (×"+fm(mult)+")",0);
+    logGame("Plinko","×"+fm(mult),win-stake);
+    bigWin("Plinko",win,stake);
+    const h=document.createElement("span");h.textContent="×"+fm(mult);h.style.background=col(mult);if(mult>=10)h.style.color="#2a1d00";
+    $("#phist").prepend(h);while($("#phist").children.length>12)$("#phist").lastChild.remove();
+    busy=false;$("#pdrop").disabled=false;
+  };
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(layout())draw(performance.now())}).observe(box);
+  else window.addEventListener("resize",()=>{if(layout())draw(performance.now())});
+  document.querySelector('.tabs button[data-t="plinko"]').addEventListener("click",()=>setTimeout(()=>{if(layout())draw(performance.now())},30));
+})();
 </script>
 </body></html>
