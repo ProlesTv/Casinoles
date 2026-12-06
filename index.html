@@ -1437,7 +1437,7 @@ setInterval(()=>{
   const reduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fm=m=>String(m).replace(".",","),nf=n=>Number(n).toLocaleString("sk-SK");
   const col=m=>m<1?"#6b2b2b":m<2?"#8a6f1f":m<10?"#c77d1a":"#f5c451";
-  const playScale=()=>reduced()?6:speed==="fast"?2.2:speed==="slow"?.8:.55;
+  const playScale=()=>reduced()?8:speed==="fast"?3.5:speed==="slow"?1.6:1;
   function layout(){
     const w=Math.min(box.clientWidth-12,620);if(!(w>60))return false;
     W=w;H=Math.round(W*.92);const d=window.devicePixelRatio||1;
@@ -1483,18 +1483,20 @@ setInterval(()=>{
      Server určuje len políčko, kam dopadne. Simulácia sa zopakuje s rôznymi náhodnými štartmi
      (a jemným "navádzaním"), kým nedopadne presne do určeného políčka. Súradnice sú v jednotkách dx. */
   const STR=[0,0,0,0,.3,.3,.3,.6,.6,.6,1,1,1,1.4,1.4,1.4,1.8,1.8,2.2,2.2,2.6,2.6,3,3,3.5,3.5,4,4,5,5,6,6];
+  /* ľahká, odrazivá guľôčka s odporom vzduchu: padá pomaly, plynie ako vo vode a veľa sa odráža */
+  const PHYS={g:2.5,e:.82,drag:1.5,kick:.6};
   function simulate(target,G,str){
-    const dt=1/240,g=9,e=.52,mu=.05,Rr=G.pN+G.rN,dyN=G.dyN,landV=G.slotV-G.rN*.55,rnd=Math.random;
-    let u=(rnd()-.5)*.36,v=-dyN*1.15,vx=(rnd()-.5)*.5,vy=0;
+    const dt=1/240,{g,e,drag,kick}=PHYS,mu=.04,Rr=G.pN+G.rN,dyN=G.dyN,landV=G.slotV-G.rN*.55,rnd=Math.random,gs=g/9;
+    let u=(rnd()-.5)*.36,v=-dyN*1.15,vx=(rnd()-.5)*.4,vy=0;
     const xs=[u],ys=[v],ev=[],cool=new Map(),tU=target-6;
     let t=0,slot=null,settled=false,steps=0;
-    while(steps++<240*14){
+    while(steps++<240*40){
       t+=dt;
       if(slot===null&&str>0){
-        const rowsLeft=Math.max(1.5,(ROWS-1)-v/dyN+.5),A=3.2*str+.5;
-        vx+=Math.max(-A,Math.min(A,str*2.2*(tU-u)/rowsLeft))*dt;
+        const rowsLeft=Math.max(1.5,(ROWS-1)-v/dyN+.5),A=(3.2*str+.5)*gs;
+        vx+=Math.max(-A,Math.min(A,str*2.2*gs*(tU-u)/rowsLeft))*dt;
       }
-      vy+=g*dt;vx*=1-.08*dt;vy*=1-.08*dt;u+=vx*dt;v+=vy*dt;
+      vy+=g*dt;vx*=1-drag*dt;vy*=1-drag*dt;u+=vx*dt;v+=vy*dt;
       if(slot===null){
         const rf=v/dyN;
         if(rf>-.8&&rf<ROWS-.2){
@@ -1509,21 +1511,21 @@ setInterval(()=>{
               const vn=vx*nx+vy*ny;
               if(vn<0){
                 vx-=(1+e)*vn*nx;vy-=(1+e)*vn*ny;
-                const tx=-ny,ty=nx,vt=vx*tx+vy*ty;vx-=vt*mu*tx;vy-=vt*mu*ty;vx+=(rnd()-.5)*.35;
+                const tx=-ny,ty=nx,vt=vx*tx+vy*ty;vx-=vt*mu*tx;vy-=vt*mu*ty;vx+=(rnd()-.5)*kick;
                 const key=i*16+j,last=cool.get(key);
-                if(-vn>.6&&(last===undefined||t-last>.08)){cool.set(key,t);ev.push({t,k:"peg",key,sp:-vn,u,v})}
+                if(-vn>.25&&(last===undefined||t-last>.1)){cool.set(key,t);ev.push({t,k:"peg",key,sp:-vn,u,v})}
               }
             }
           }
         }
         const half=Math.min(6.46,Math.max(0,rf)/2+.95)-G.rN*.4;
         if(u>half){u=half;vx=-Math.abs(vx)*.4}else if(u<-half){u=-half;vx=Math.abs(vx)*.4}
-        if(v>=landV){slot=Math.max(0,Math.min(12,Math.round(u+6)));ev.push({t,k:"slot",slot,u,v,sp:Math.abs(vy)});vy=-Math.abs(vy)*.38}
+        if(v>=landV){slot=Math.max(0,Math.min(12,Math.round(u+6)));ev.push({t,k:"slot",slot,u,v,sp:Math.abs(vy)});vy=-Math.abs(vy)*.5}
       }else{
         const c=slot-6,lim=.46-G.rN*.9;
         if(u>c+lim){u=c+lim;vx=-Math.abs(vx)*.3}else if(u<c-lim){u=c-lim;vx=Math.abs(vx)*.3}
         vx*=1-3*dt;
-        if(v>landV){v=landV;if(Math.abs(vy)<1.3)settled=true;else vy=-vy*.42}
+        if(v>landV){v=landV;if(Math.abs(vy)<.55)settled=true;else vy=-vy*.5}
       }
       xs.push(u);ys.push(v);
       if(settled)break;
@@ -1537,7 +1539,7 @@ setInterval(()=>{
   }
   function burst(x,y,now,power){
     if(sparks.length>70)return;
-    const n=power>2.5?6:4;
+    const n=power>1?6:4;
     for(let i=0;i<n;i++){const a=-Math.PI*(.15+.7*R(100)/100),v=40+R(90);
       sparks.push({x,y,vx:Math.cos(a)*v*(R(2)?1:-1),vy:Math.sin(a)*v,t:now,life:350+R(200)})}
   }
@@ -1554,7 +1556,7 @@ setInterval(()=>{
         const E=f.ev[b.ei++],ex=W/2+E.u*dx,ey=top+E.v*dx;b.sq=now;
         if(E.k==="peg"){
           hits.set(E.key,now);burst(ex,ey+ballR*.7,now,E.sp);
-          if(now-lastTick>45){lastTick=now;snd([[300+Math.min(500,E.sp*70)+R(120),.03,"triangle"]])}
+          if(now-lastTick>45){lastTick=now;snd([[300+Math.min(500,E.sp*220)+R(120),.03,"triangle"]])}
         }else{flashes.set(E.slot,now);b.onLand();snd([[180,.06,"sine"]])}
       }
       if(tau>=f.dur){while(b.ei<f.ev.length)b.ei++;balls.splice(n,1);continue}
@@ -1610,7 +1612,7 @@ setInterval(()=>{
         if(n>1)msg("#m5","Padlo "+landed+" / "+launched+" · výplata zatiaľ "+nf(totalWin)+" ◆",-1);
         res();
       })));
-      if(i<n-1)await sleep(speed==="fast"?120:speed==="slow"?450:800);
+      if(i<n-1)await sleep(speed==="fast"?150:speed==="slow"?600:1000);
     }
     await Promise.all(pending);
     if(lastR)applyState(lastR);
