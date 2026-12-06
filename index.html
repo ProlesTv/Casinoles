@@ -1436,9 +1436,7 @@ setInterval(()=>{
   const reduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fm=m=>String(m).replace(".",","),nf=n=>Number(n).toLocaleString("sk-SK");
   const col=m=>m<1?"#6b2b2b":m<2?"#8a6f1f":m<10?"#c77d1a":"#f5c451";
-  const segMs=()=>reduced()?40:speed==="fast"?150:340;
-  const lastMs=()=>reduced()?60:speed==="fast"?200:400;
-  const settleMs=()=>speed==="fast"?[170,120]:[270,180];
+  const playScale=()=>reduced()?6:speed==="fast"?2.2:1;
   function layout(){
     const w=Math.min(box.clientWidth-12,620);if(!(w>60))return false;
     W=w;H=Math.round(W*.92);const d=window.devicePixelRatio||1;
@@ -1477,19 +1475,69 @@ setInterval(()=>{
       ctx.beginPath();ctx.ellipse(b.x,cy,rx,ry,0,0,7);
       const g=ctx.createRadialGradient(b.x-rx*.3,cy-ry*.3,ballR*.1,b.x,cy,ballR);
       g.addColorStop(0,"#fff6cc");g.addColorStop(.5,"#f5c451");g.addColorStop(1,"#b8860b");
-      ctx.fillStyle=g;ctx.shadowColor="rgba(245,196,81,.8)";ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;
+      ctx.globalAlpha=b.alpha==null?1:b.alpha;ctx.fillStyle=g;ctx.shadowColor="rgba(245,196,81,.8)";ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;
     }
   }
-  /* balistický oblúk: z (x0,y0) do (x1,y1) za T sekúnd, so začiatočným výskokom do výšky h */
-  function mkSeg(x0,y0,x1,y1,T,h,peg,slot){
-    const d=y1-y0;let g,v0;
-    if(h<=0){v0=0;g=2*d/(T*T)}
-    else{const q=Math.sqrt(2*h),u=(q*T+Math.sqrt(2*h*T*T+2*T*T*d))/(T*T);g=u*u;v0=-q*u}
-    return{x0,y0,x1,y1,T,g,v0,peg,slot};
+  /* FYZIKA: guľôčka sa skutočne odráža od kolíkov (gravitácia, zrážky, trenie, náhodné kopnutia).
+     Server určuje len políčko, kam dopadne. Simulácia sa zopakuje s rôznymi náhodnými štartmi
+     (a jemným "navádzaním"), kým nedopadne presne do určeného políčka. Súradnice sú v jednotkách dx. */
+  const STR=[0,0,0,0,.3,.3,.3,.6,.6,.6,1,1,1,1.4,1.4,1.4,1.8,1.8,2.2,2.2,2.6,2.6,3,3,3.5,3.5,4,4,5,5,6,6];
+  function simulate(target,G,str){
+    const dt=1/240,g=9,e=.52,mu=.05,Rr=G.pN+G.rN,dyN=G.dyN,landV=G.slotV-G.rN*.55,rnd=Math.random;
+    let u=(rnd()-.5)*.36,v=-dyN*1.15,vx=(rnd()-.5)*.5,vy=0;
+    const xs=[u],ys=[v],ev=[],cool=new Map(),tU=target-6;
+    let t=0,slot=null,settled=false,steps=0;
+    while(steps++<240*14){
+      t+=dt;
+      if(slot===null&&str>0){
+        const rowsLeft=Math.max(1.5,(ROWS-1)-v/dyN+.5),A=3.2*str+.5;
+        vx+=Math.max(-A,Math.min(A,str*2.2*(tU-u)/rowsLeft))*dt;
+      }
+      vy+=g*dt;vx*=1-.08*dt;vy*=1-.08*dt;u+=vx*dt;v+=vy*dt;
+      if(slot===null){
+        const rf=v/dyN;
+        if(rf>-.8&&rf<ROWS-.2){
+          const lo=Math.max(0,Math.floor(rf-.7)),hi=Math.min(ROWS-1,Math.ceil(rf+.7));
+          for(let i=lo;i<=hi;i++){
+            const pv=i*dyN;if(Math.abs(v-pv)>Rr)continue;
+            const jc=Math.round(u+i/2);
+            for(let j=Math.max(0,jc-1);j<=Math.min(i,jc+1);j++){
+              const pu=j-i/2,du=u-pu,dv=v-pv,d2=du*du+dv*dv;
+              if(d2>=Rr*Rr)continue;
+              const d=Math.sqrt(d2)||1e-6,nx=du/d,ny=dv/d;u=pu+nx*Rr;v=pv+ny*Rr;
+              const vn=vx*nx+vy*ny;
+              if(vn<0){
+                vx-=(1+e)*vn*nx;vy-=(1+e)*vn*ny;
+                const tx=-ny,ty=nx,vt=vx*tx+vy*ty;vx-=vt*mu*tx;vy-=vt*mu*ty;vx+=(rnd()-.5)*.35;
+                const key=i*16+j,last=cool.get(key);
+                if(-vn>.6&&(last===undefined||t-last>.08)){cool.set(key,t);ev.push({t,k:"peg",key,sp:-vn,u,v})}
+              }
+            }
+          }
+        }
+        const half=Math.min(6.46,Math.max(0,rf)/2+.95)-G.rN*.4;
+        if(u>half){u=half;vx=-Math.abs(vx)*.4}else if(u<-half){u=-half;vx=Math.abs(vx)*.4}
+        if(v>=landV){slot=Math.max(0,Math.min(12,Math.round(u+6)));ev.push({t,k:"slot",slot,u,v,sp:Math.abs(vy)});vy=-Math.abs(vy)*.38}
+      }else{
+        const c=slot-6,lim=.46-G.rN*.9;
+        if(u>c+lim){u=c+lim;vx=-Math.abs(vx)*.3}else if(u<c-lim){u=c-lim;vx=Math.abs(vx)*.3}
+        vx*=1-3*dt;
+        if(v>landV){v=landV;if(Math.abs(vy)<1.3)settled=true;else vy=-vy*.42}
+      }
+      xs.push(u);ys.push(v);
+      if(settled)break;
+    }
+    return(settled&&slot===target)?{xs,ys,ev,dt,dur:t}:null;
   }
-  function burst(x,y,now){
+  function planBall(target){
+    const G={dyN:dy/dx,pN:pegR/dx,rN:ballR/dx,slotV:(slotTop-top)/dx};
+    for(let a=0;a<STR.length*2;a++){const r=simulate(target,G,STR[a%STR.length]);if(r)return r}
+    return null;
+  }
+  function burst(x,y,now,power){
     if(sparks.length>70)return;
-    for(let i=0;i<4;i++){const a=-Math.PI*(.15+.7*R(100)/100),v=40+R(90);
+    const n=power>2.5?6:4;
+    for(let i=0;i<n;i++){const a=-Math.PI*(.15+.7*R(100)/100),v=40+R(90);
       sparks.push({x,y,vx:Math.cos(a)*v*(R(2)?1:-1),vy:Math.sin(a)*v,t:now,life:350+R(200)})}
   }
   function update(now){
@@ -1497,23 +1545,22 @@ setInterval(()=>{
     for(let i=sparks.length-1;i>=0;i--){const sp=sparks[i];
       if(now-sp.t>sp.life){sparks.splice(i,1);continue}
       sp.vy+=520*dt;sp.x+=sp.vx*dt;sp.y+=sp.vy*dt}
+    const sc=playScale();
     for(let n=balls.length-1;n>=0;n--){
-      const b=balls[n];if(b.t0===null)b.t0=now;
-      let guard=0;
-      while(b.s<b.segs.length&&(now-b.t0)/1000>=b.segs[b.s].T&&guard++<20){
-        const sg=b.segs[b.s],end=b.t0+sg.T*1000;
-        b.t0=end;b.x=sg.x1;b.y=sg.y1;b.s++;
-        if(sg.peg!=null){
-          hits.set(sg.peg,end);b.sq=end;burst(sg.x1,sg.y1+ballR*.7,end);
-          if(end-lastTick>45){lastTick=end;snd([[380+R(300),.03,"triangle"]])}
-        }
-        if(sg.slot!=null){b.sq=end;flashes.set(sg.slot,end);b.onLand();snd([[180,.06,"sine"]])}
+      const b=balls[n],f=b.fr;if(b.t0===null)b.t0=now;
+      const tau=(now-b.t0)/1000*sc;
+      while(b.ei<f.ev.length&&f.ev[b.ei].t<=tau){
+        const E=f.ev[b.ei++],ex=W/2+E.u*dx,ey=top+E.v*dx;b.sq=now;
+        if(E.k==="peg"){
+          hits.set(E.key,now);burst(ex,ey+ballR*.7,now,E.sp);
+          if(now-lastTick>45){lastTick=now;snd([[300+Math.min(500,E.sp*70)+R(120),.03,"triangle"]])}
+        }else{flashes.set(E.slot,now);b.onLand();snd([[180,.06,"sine"]])}
       }
-      if(b.s>=b.segs.length){balls.splice(n,1);continue}
-      const sg=b.segs[b.s],tau=Math.max(0,(now-b.t0)/1000),t=Math.min(1,tau/sg.T);
-      const slotSeg=sg.slot!=null||sg.settle;
-      b.x=sg.x0+(sg.x1-sg.x0)*t+(slotSeg?0:b.jit*Math.sin(Math.PI*t));
-      b.y=sg.y0+sg.v0*tau+.5*sg.g*tau*tau;
+      if(tau>=f.dur){while(b.ei<f.ev.length)b.ei++;balls.splice(n,1);continue}
+      const fi=tau/f.dt,i0=Math.floor(fi),k=fi-i0,i1=Math.min(i0+1,f.xs.length-1);
+      b.x=W/2+(f.xs[i0]+(f.xs[i1]-f.xs[i0])*k)*dx;
+      b.y=top+(f.ys[i0]+(f.ys[i1]-f.ys[i0])*k)*dx;
+      const left=(f.dur-tau)/sc;b.alpha=left<.35?Math.max(0,left/.35):1;
     }
   }
   function loop(now){
@@ -1525,22 +1572,10 @@ setInterval(()=>{
   const kick=()=>{if(!raf){lastNow=performance.now();raf=requestAnimationFrame(loop)}};
   function addBall(path,onLand){
     if(!W&&!layout()){onLand();return}
-    const ks=[0];for(let i=0;i<ROWS;i++)ks.push(ks[i]+path[i]);
-    const off=pegR+ballR,P=[{x:W/2,y:top-dy*.9}];
-    for(let i=0;i<ROWS;i++)P.push({x:px(i,ks[i]),y:py(i)-off});
-    P.push({x:sx(ks[ROWS]),y:slotTop-ballR*.55});
-    const SEG=segMs()/1000,LAST=lastMs()/1000,fast=reduced(),segs=[];
-    for(let s=0;s<=ROWS;s++){
-      const last=s===ROWS,T=last?LAST:SEG,h=(s===0||fast)?0:dy*(.36+R(14)/100);
-      const sg=mkSeg(P[s].x,P[s].y,P[s+1].x,P[s+1].y,T*(s===0?1.15:1),h,s>=1?(s-1)*16+ks[s-1]:null,null);
-      if(last){sg.slot=ks[ROWS]}
-      segs.push(sg);
-    }
-    if(!fast){
-      const st=settleMs(),e=P[ROWS+1];
-      [[st[0]/1000,dy*.26],[st[1]/1000,dy*.1]].forEach(([T,h])=>{const sg=mkSeg(e.x,e.y,e.x,e.y,T,h,null,null);sg.settle=true;segs.push(sg)});
-    }
-    balls.push({segs,s:0,t0:null,x:P[0].x,y:P[0].y,jit:(R(100)-50)/50*dx*.07,onLand});kick();
+    let target=0;for(let i=0;i<ROWS;i++)target+=path[i];
+    const fr=planBall(target);
+    if(!fr){flashes.set(target,performance.now());kick();onLand();return} /* poistka: výsledok sa vždy pripíše */
+    balls.push({fr,ei:0,t0:null,x:W/2,y:top,onLand});kick();
   }
   function updLabel(){if(busy)return;$("#pdrop").textContent=count>1?"PUSTIŤ ×"+count+" · "+nf(bet*count)+" ◆":"PUSTIŤ GULIČKU"}
   function pick(sel,attr,fn){$$(sel+" button").forEach(b=>b.onclick=()=>{if(busy)return;fn(b.dataset[attr]);$$(sel+" button").forEach(x=>x.classList.toggle("on",x===b))})}
