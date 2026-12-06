@@ -487,7 +487,7 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 @media(max-width:900px){.lobby-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.lobby-grid{grid-template-columns:1fr}}
 .faq{text-align:left}.faq h2{margin:0}
-.mines-info{display:flex;gap:22px;justify-content:center;margin:14px 0;font:13px Inter,system-ui,sans-serif;color:var(--mu)}.mines-info b{color:var(--g);font-size:16px;margin-left:4px}
+.mines-info{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin:14px 0;font:13px Inter,system-ui,sans-serif;color:var(--mu)}.mines-info b{color:var(--g);font-size:16px;margin-left:4px}
 .mines-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:340px;margin:0 auto}
 .mines-grid button{aspect-ratio:1;padding:0;font-size:clamp(20px,6vw,28px);border-radius:12px;background:linear-gradient(145deg,#173b29,#10251b);border:1px solid rgba(233,198,107,.25);transform:none}
 .mines-grid button:hover:not(:disabled){transform:none;border-color:#E9C66B}
@@ -689,7 +689,7 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 <div class="table hide" id="mines"><div class="lbl">Hra o kredity</div><h2 style="color:var(--g);margin:7px 0 4px">Mines</h2>
 <p class="pay" style="margin:0 0 14px">Odkrývaj diamanty a vyhni sa mínam. Čím viac diamantov, tým vyšší násobok tvojej stávky. Vyber sa včas, trafená mína stávku vezme.</p>
 <div class="row" id="minesPick"><button data-m="3" class="on">3 míny</button><button data-m="5">5 mín</button><button data-m="10">10 mín</button></div>
-<div class="mines-info"><span>Násobok <b id="minesMult">1,00×</b></span><span>Ďalší diamant <b id="minesNext">—</b></span></div>
+<div class="mines-info"><span>Výhra <b id="minesWin">0 ◆</b></span><span>Násobok <b id="minesMult">1,00×</b></span><span>Ďalší diamant <b id="minesNext">—</b></span></div>
 <div class="mines-grid" id="minesGrid" aria-label="Hracie pole Mines"></div>
 <div class="msg" id="minesMsg">Vyber počet mín a začni.</div>
 <button class="big" id="minesStart">ZAČAŤ HRU</button> <button id="minesCash" disabled>Vybrať</button></div>
@@ -1192,20 +1192,20 @@ document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventL
 <script>
 (function(){
   var N=25,m=3,active=false,loading=false,loaded=false,gBet=0,lastErr="",$g=function(i){return document.getElementById(i)};
-  var grid=$g("minesGrid"),mult=$g("minesMult"),next=$g("minesNext"),cash=$g("minesCash"),startBtn=$g("minesStart"),pick=$g("minesPick");
-  var fmt=function(x){return Number(x).toFixed(2).replace(".",",")+"×"},say=function(t,w){msg("#minesMsg",t,w)};
+  var winEl=$g("minesWin"),grid=$g("minesGrid"),mult=$g("minesMult"),next=$g("minesNext"),cash=$g("minesCash"),startBtn=$g("minesStart"),pick=$g("minesPick");
+  var kr=function(v){return Number(v).toLocaleString("sk-SK")+" ◆"},fmt=function(x){return Number(x).toFixed(2).replace(".",",")+"×"},say=function(t,w){msg("#minesMsg",t,w)};
   function build(on){grid.innerHTML="";for(var i=0;i<N;i++){var b=document.createElement("button");b.type="button";b.dataset.i=i;b.setAttribute("aria-label","Políčko "+(i+1));b.disabled=!on;b.textContent="◆";if(!on)b.style.opacity=".55";grid.appendChild(b)}}
   function gem(i){var b=grid.children[i];b.textContent="💎";b.classList.add("gem");b.disabled=true}
   function setPick(dis){pick.querySelectorAll("button").forEach(function(x){x.disabled=dis})}
   function begin(bet,mines,rev,mu,nx){
     active=true;gBet=bet;m=mines;build(true);(rev||[]).forEach(gem);
     pick.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",+x.dataset.m===mines)});setPick(true);
-    mult.textContent=fmt(mu);next.textContent=fmt(nx);cash.disabled=!(rev&&rev.length);startBtn.disabled=true;
+    mult.textContent=fmt(mu);winEl.textContent=rev&&rev.length?kr(Math.floor(bet*mu)):kr(0);next.textContent=fmt(nx);cash.disabled=!(rev&&rev.length);startBtn.disabled=true;
   }
   function finish(r,hitIdx){
     active=false;(r.bombs||[]).forEach(function(i){var b=grid.children[i];if(!b.classList.contains("gem")){b.textContent=i===hitIdx?"💥":"💣";b.classList.add("bomb")}});
     grid.querySelectorAll("button").forEach(function(b){b.disabled=true});
-    cash.disabled=true;startBtn.disabled=false;setPick(false);next.textContent="—";
+    cash.disabled=true;startBtn.disabled=false;setPick(false);next.textContent="—";if(!r.payout)winEl.textContent=kr(0);
   }
   async function call(fn,args){
     if(loading)return null;loading=true;
@@ -1226,18 +1226,18 @@ document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventL
     var r=await call("mines_reveal",{p_index:i});if(!r)return;
     if(r.hit){applyState(r);finish(r,i);say("Trafil si mínu. Stávka "+gBet+" ◆ je preč.",0);logGame("Mines","Mína",-gBet);return}
     gem(i);
-    if(r.over){applyState(r);finish(r,-1);mult.textContent=fmt(r.mult);say("Všetky diamanty! Výhra "+r.payout+" ◆",1);logGame("Mines","Všetky diamanty",r.payout-gBet);confetti();return}
-    mult.textContent=fmt(r.mult);next.textContent=fmt(r.next);cash.disabled=false;say("Diamantov: "+r.k,2);
+    if(r.over){applyState(r);finish(r,-1);mult.textContent=fmt(r.mult);winEl.textContent=kr(r.payout);say("Všetky diamanty! Výhra "+r.payout+" ◆",1);logGame("Mines","Všetky diamanty",r.payout-gBet);confetti();return}
+    mult.textContent=fmt(r.mult);winEl.textContent=kr(Math.floor(gBet*r.mult));next.textContent=fmt(r.next);cash.disabled=false;say("Diamantov: "+r.k,2);
   });
   cash.addEventListener("click",async function(){
     if(!active||loading)return;
     var r=await call("mines_cashout");if(!r)return;
-    applyState(r);finish(r,-1);mult.textContent=fmt(r.mult);say("Vybral si "+r.payout+" ◆ ("+fmt(r.mult)+")",1);
+    applyState(r);finish(r,-1);mult.textContent=fmt(r.mult);winEl.textContent=kr(r.payout);say("Vybral si "+r.payout+" ◆ ("+fmt(r.mult)+")",1);
     logGame("Mines",fmt(r.mult),r.payout-gBet);if(r.payout>=gBet*5)confetti();
   });
   pick.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;m=+b.dataset.m;pick.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)})});
   document.querySelector('.tabs button[data-t="mines"]').addEventListener("click",load);
-  $g("logoutBtn").addEventListener("click",function(){active=false;loaded=false;build(false);mult.textContent=fmt(1);next.textContent="—";cash.disabled=true;startBtn.disabled=false;setPick(false);say("Vyber počet mín a začni.",2)});
+  $g("logoutBtn").addEventListener("click",function(){active=false;loaded=false;build(false);mult.textContent=fmt(1);winEl.textContent=kr(0);next.textContent="—";cash.disabled=true;startBtn.disabled=false;setPick(false);say("Vyber počet mín a začni.",2)});
   build(false);
 })();
 </script>
