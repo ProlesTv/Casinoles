@@ -473,7 +473,7 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 /* Lobby + FAQ (inšpirované Blibzz) */
 .lobby{padding:2px 0 0}.lobby h2,.faq h2{font:600 22px Georgia,serif;color:#f0d48a;letter-spacing:.02em}
 .lobby>p,.faq>p{margin:4px 0 14px;color:var(--mu);font:13px/1.6 Inter,system-ui,sans-serif;max-width:60ch}
-.lobby-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lobby-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .game-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;text-align:left;padding:16px 15px;border-radius:16px;border:1px solid rgba(233,198,107,.22);background:linear-gradient(160deg,#12301f,#0b1d14);color:var(--tx);box-shadow:none;transform:none}
 .game-card:hover:not(:disabled){transform:none;border-color:#E9C66B;background:linear-gradient(160deg,#17391f,#0d2418)}
 .game-card .ico{font-size:34px;line-height:1}.game-card b{font:600 17px Georgia,serif;color:#f6dd96}
@@ -486,6 +486,12 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 .safe-note{margin-top:14px;padding:12px 16px;border-radius:13px;border:1px dashed rgba(233,198,107,.35);color:#b9b19c;font:12px/1.6 Inter,system-ui,sans-serif}
 @media(max-width:900px){.lobby-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.lobby-grid{grid-template-columns:1fr}}
+.faq{text-align:left}.faq h2{margin:0}
+.mines-info{display:flex;gap:22px;justify-content:center;margin:14px 0;font:13px Inter,system-ui,sans-serif;color:var(--mu)}.mines-info b{color:var(--g);font-size:16px;margin-left:4px}
+.mines-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:340px;margin:0 auto}
+.mines-grid button{aspect-ratio:1;padding:0;font-size:clamp(20px,6vw,28px);border-radius:12px;background:linear-gradient(145deg,#173b29,#10251b);border:1px solid rgba(233,198,107,.25);transform:none}
+.mines-grid button:hover:not(:disabled){transform:none;border-color:#E9C66B}
+.mines-grid button.gem{background:#0f4a33;border-color:#6ef0a0}.mines-grid button.bomb{background:#5a1420;border-color:#ff8b8b}.mines-grid button:disabled{opacity:1}
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
 <img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
@@ -538,7 +544,7 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 </div></section>
 <div class="wrap" id="app" style="visibility:hidden">
 <header><h1><img class="app-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.replaceWith('CasinoLes')"><small>Hra len o virtuálne kredity</small></h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="account">Účet: <b id="accountName">—</b></div><button id="logoutBtn">Odhlásiť</button><button id="mute" title="Zvuk">🔊</button><div class="bal" id="bal">0</div></div></header>
-<div class="shell"><aside class="side"><nav class="tabs" aria-label="Hlavná navigácia"><div class="nav-label">Hry</div><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><div class="nav-label">Môj účet</div><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><div class="nav-label">Event a komunita</div><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></nav><div class="stats" id="st"></div></aside><div class="stage">
+<div class="shell"><aside class="side"><nav class="tabs" aria-label="Hlavná navigácia"><div class="nav-label">Hry</div><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="mines">💣 Mines</button><div class="nav-label">Môj účet</div><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><div class="nav-label">Informácie</div><button data-t="rules">📖 Pravidlá</button><button data-t="faq">❓ Časté otázky</button><div class="nav-label">Event a komunita</div><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></nav><div class="stats" id="st"></div></aside><div class="stage">
 <section id="eventHero">
   <div class="eyebrow">CasinoLes presents · December 2026</div>
   <h2>Vianočné kúzlo je tu!</h2>
@@ -552,6 +558,7 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 <button class="game-card" data-go="roul"><span class="ico">🎡</span><b>Ruleta</b><span>Červená, čierna alebo nula. Sleduj históriu posledných čísel.</span><em>×2 · nula ×36</em></button>
 <button class="game-card" data-go="bj"><span class="ico">🃏</span><b>Blackjack</b><span>Poraz krupiéra a nepresiahni 21. Krupiér stojí na 17.</span><em>blackjack 3:2</em></button>
 <button class="game-card" data-go="dice"><span class="ico">🎲</span><b>Kocky</b><span>Tipni si súčet dvoch kociek: pod 7, presne 7 alebo nad 7.</span><em>až ×5,7</em></button>
+<button class="game-card" data-go="mines"><span class="ico">💣</span><b>Mines</b><span>Odkrývaj diamanty a vyhni sa mínam. Vyber sa včas.</span><em>tréning</em></button>
 </div></section>
 
 <div class="table hide" id="profile">
@@ -679,14 +686,33 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 <div class="row"><button class="on" data-d="under">Pod 7 ×2,3</button> <button data-d="seven">Presne 7 ×5,7</button> <button data-d="over">Nad 7 ×2,3</button></div><br>
 <button class="big" id="roll">HODIŤ</button><div class="msg" id="m4"></div></div>
 
-<section class="table game-history" aria-live="polite"><div class="history-heading"><h2>Posledné kolá</h2><button id="clearHistory" type="button">Vymazať</button></div><div id="gameHistory" class="history-list"><p class="pay">Zatiaľ nemáš odohrané žiadne kolá.</p></div></section>
+<div class="table hide" id="mines"><div class="lbl">Tréning · bez kreditov</div><h2 style="color:var(--g);margin:7px 0 4px">Mines</h2>
+<p class="pay" style="margin:0 0 14px">Odkrývaj diamanty a vyhni sa mínam. Čím viac diamantov, tým vyšší násobok. Vyber sa včas. Tento režim je len na precvičenie a zostatok nemení.</p>
+<div class="row" id="minesPick"><button data-m="3" class="on">3 míny</button><button data-m="5">5 mín</button><button data-m="10">10 mín</button></div>
+<div class="mines-info"><span>Násobok <b id="minesMult">1,00×</b></span><span>Ďalší diamant <b id="minesNext">—</b></span></div>
+<div class="mines-grid" id="minesGrid" aria-label="Hracie pole Mines"></div>
+<div class="msg" id="minesMsg">Vyber počet mín a začni.</div>
+<button class="big" id="minesStart">NOVÁ HRA</button> <button id="minesCash" disabled>Vybrať</button></div>
 
-<section class="faq" aria-label="Časté otázky"><h2>Časté otázky</h2><p>Krátko o tom, ako CasinoLes funguje.</p>
+<section class="table faq hide" id="rules" aria-label="Pravidlá hier"><h2>Pravidlá hier</h2><p>Rýchly návod ku každej hre. Hráš len o virtuálne kredity.</p>
+<details><summary>🎰 Automat</summary><p>Stlač TOČIŤ a valce sa zastavia. Tri rovnaké symboly platia: 🍒 5×, 🍋 14×, 🔔 25×, ⭐ 50×, 💎 125×, 7️⃣ 500× tvojej stávky. Presne dva 🍒 ti vrátia stávku.</p></details>
+<details><summary>🎡 Ruleta</summary><p>Vsaď na červenú alebo čiernu (výplata ×2) alebo na nulu (×36). Kolo sa rozhodne jedným otočením a posledné čísla vidíš pod kolesom.</p></details>
+<details><summary>🃏 Blackjack</summary><p>Cieľ je dostať sa bližšie k 21 ako krupiér bez prekročenia. Ťahaj kartu alebo stoj. Krupiér stojí na 17 a blackjack sa vypláca 3:2.</p></details>
+<details><summary>🎲 Kocky</summary><p>Tipni si súčet dvoch kociek: pod 7 (×2,3), presne 7 (×5,7) alebo nad 7 (×2,3).</p></details>
+<details><summary>💣 Mines</summary><p>Hracie pole má 25 políčok, z toho 3, 5 alebo 10 mín. Každý diamant zvýši násobok, no trafená mína ukončí hru. Vyber sa kedykoľvek po prvom diamante. Je to tréningový režim bez kreditov.</p></details>
+<details><summary>🎄 Christmas Wheel</summary><p>Raz denne si môžeš zadarmo zatočiť kolesom a získať kredity. Keď bezplatný spin vyčerpáš, uvidíš, kedy bude ďalší.</p></details>
+<details><summary>🎟️ Bonusy a úrovne</summary><p>Promo kódy zadávaš v záložke Bonusy. Za každé kolo získavaš XP, s ktorými rastie tvoja úroveň a miesto v rebríčku.</p></details>
+</section>
+
+<section class="table faq hide" id="faq" aria-label="Časté otázky"><h2>Časté otázky</h2><p>Krátko o tom, ako CasinoLes funguje.</p>
 <details><summary>Hrám o skutočné peniaze?</summary><p>Nie. Všetko sa hrá o virtuálne kredity, ktoré nemajú peňažnú hodnotu. Nedajú sa vybrať, predať ani vymeniť za ceny.</p></details>
 <details><summary>Ako získam viac kreditov?</summary><p>Raz denne si môžeš zadarmo zatočiť Christmas Wheel. Ďalšie kredity nájdeš v záložke Bonusy. Ak ti kredity dôjdu, objaví sa tlačidlo na dobitie.</p></details>
 <details><summary>Čo mi dá úroveň a XP?</summary><p>Za každé odohrané kolo získavaš skúsenosti a postupuješ na vyššiu úroveň. Postup, úspešnosť a najväčšiu výhru vidíš v Profile. Najlepších hráčov nájdeš v Rebríčku.</p></details>
 <details><summary>Treba si vytvoriť účet?</summary><p>Áno. Každý účet má vlastný zostatok a štatistiky, takže o kredity neprídeš, keď zmeníš zariadenie.</p></details>
 <div class="safe-note">CasinoLes je určený dospelým od 18 rokov. Je to zábava bez reálnych peňazí. Ak ťa hranie prestane baviť, urob si pauzu.</div></section>
+
+<section class="table game-history" aria-live="polite"><div class="history-heading"><h2>Posledné kolá</h2><button id="clearHistory" type="button">Vymazať</button></div><div id="gameHistory" class="history-list"><p class="pay">Zatiaľ nemáš odohrané žiadne kolá.</p></div></section>
+
 </div></div><div class="note">Medzerník = hlavná akcia · Zábava bez reálnych peňazí. <button id="reset" class="hide" style="margin-left:8px">Dobiť 1000 kreditov</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1162,5 +1188,34 @@ setInterval(()=>{touchOnline();if($("#adminPanel").style.display!=="none")loadAd
 document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventListener("click",function(){
   var t=document.querySelector('.tabs button[data-t="'+c.dataset.go+'"]');if(t){t.click();var st=document.querySelector(".stage .table:not(.hide)");if(st)st.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
 })});
+</script>
+<script>
+(function(){
+  var N=25,m=3,over=true,k=0,bombs=new Set(),$g=function(i){return document.getElementById(i)};
+  var grid=$g("minesGrid"),msg=$g("minesMsg"),mult=$g("minesMult"),next=$g("minesNext"),cash=$g("minesCash");
+  var fmt=function(x){return x.toFixed(2).replace(".",",")+"×"};
+  function mul(n){var v=.97;for(var i=0;i<n;i++)v*=(N-i)/(N-m-i);return v}
+  function rnd(n){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
+  function build(){grid.innerHTML="";for(var i=0;i<N;i++){var b=document.createElement("button");b.type="button";b.dataset.i=i;b.setAttribute("aria-label","Políčko "+(i+1));b.disabled=true;b.textContent="◆";b.style.opacity=".55";grid.appendChild(b)}}
+  function reveal(){grid.querySelectorAll("button").forEach(function(b){b.disabled=true;if(bombs.has(+b.dataset.i)&&!b.classList.contains("bomb")){b.textContent="💣";b.classList.add("bomb");b.style.opacity=".6"}})}
+  function start(){
+    bombs=new Set();while(bombs.size<m)bombs.add(rnd(N));
+    k=0;over=false;build();grid.querySelectorAll("button").forEach(function(b){b.disabled=false;b.style.opacity=""});
+    mult.textContent=fmt(1);next.textContent=fmt(mul(1));cash.disabled=true;msg.className="msg";msg.textContent="Klikni na políčko.";$g("minesPick").querySelectorAll("button").forEach(function(b){b.disabled=true});
+  }
+  function end(text,cls){over=true;msg.textContent=text;msg.className="msg "+cls;cash.disabled=true;reveal();$g("minesPick").querySelectorAll("button").forEach(function(b){b.disabled=false})}
+  grid.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b||over||b.disabled)return;var i=+b.dataset.i;
+    if(bombs.has(i)){b.textContent="💣";b.classList.add("bomb");end("Trafil si mínu. Skús znova.","lose");return}
+    b.textContent="💎";b.classList.add("gem");b.disabled=true;k++;
+    mult.textContent=fmt(mul(k));cash.disabled=false;
+    if(k===N-m){end("Odkryl si všetky diamanty, "+fmt(mul(k))+"!","win");if(typeof confetti==="function")confetti();return}
+    next.textContent=fmt(mul(k+1));msg.className="msg";msg.textContent="Diamantov: "+k;
+  });
+  cash.addEventListener("click",function(){if(over||!k)return;end("Vybral si sa na "+fmt(mul(k))+".","win");if(k>=5&&typeof confetti==="function")confetti()});
+  $g("minesStart").addEventListener("click",start);
+  $g("minesPick").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;m=+b.dataset.m;this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)})});
+  build();
+})();
 </script>
 </body></html>
