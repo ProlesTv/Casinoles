@@ -470,6 +470,22 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 #app .stats span{font-size:10px}
 #app .stats b{font-size:14px}
 }
+/* Lobby + FAQ (inšpirované Blibzz) */
+.lobby{padding:2px 0 0}.lobby h2,.faq h2{font:600 22px Georgia,serif;color:#f0d48a;letter-spacing:.02em}
+.lobby>p,.faq>p{margin:4px 0 14px;color:var(--mu);font:13px/1.6 Inter,system-ui,sans-serif;max-width:60ch}
+.lobby-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.game-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;text-align:left;padding:16px 15px;border-radius:16px;border:1px solid rgba(233,198,107,.22);background:linear-gradient(160deg,#12301f,#0b1d14);color:var(--tx);box-shadow:none;transform:none}
+.game-card:hover:not(:disabled){transform:none;border-color:#E9C66B;background:linear-gradient(160deg,#17391f,#0d2418)}
+.game-card .ico{font-size:34px;line-height:1}.game-card b{font:600 17px Georgia,serif;color:#f6dd96}
+.game-card span{font:12px/1.45 Inter,system-ui,sans-serif;color:#b9b19c;font-weight:400}
+.game-card em{margin-top:auto;padding:3px 9px;border-radius:99px;background:rgba(233,198,107,.14);color:#f3d98d;font:600 11px Inter,system-ui,sans-serif;font-style:normal}
+.faq{padding:22px clamp(14px,3vw,24px);border:1px solid rgba(245,196,81,.22);border-radius:20px;background:linear-gradient(145deg,rgba(8,38,25,.7),rgba(0,0,0,.3))}.faq details{border:1px solid rgba(233,198,107,.2);border-radius:13px;background:#0b2017;margin-top:8px}
+.faq summary{cursor:pointer;padding:13px 16px;font:600 14px Inter,system-ui,sans-serif;color:#f1e6c6;list-style:none}
+.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";float:right;color:var(--g);font-size:18px;line-height:1}
+.faq details[open] summary:after{content:"–"}.faq details p{padding:0 16px 14px;color:#b9b19c;font:13px/1.65 Inter,system-ui,sans-serif;max-width:68ch}
+.safe-note{margin-top:14px;padding:12px 16px;border-radius:13px;border:1px dashed rgba(233,198,107,.35);color:#b9b19c;font:12px/1.6 Inter,system-ui,sans-serif}
+@media(max-width:900px){.lobby-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.lobby-grid{grid-template-columns:1fr}}
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
 <img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
@@ -530,6 +546,13 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
   <span class="event-tag">❄ VIANOČNÝ EVENT 2026 · LEN VIRTUÁLNE KREDITY</span>
 </section>
 
+
+<section class="lobby" aria-label="Herná lobby"><h2>Vyber si hru</h2><p>Štyri hry, žiadne sťahovanie a žiadne reálne peniaze. Hráš len o virtuálne kredity.</p><div class="lobby-grid">
+<button class="game-card" data-go="slots"><span class="ico">🎰</span><b>Automat</b><span>Tri valce, jedno ťahanie. Trafíš trojicu a výplata je hneď.</span><em>až 500× stávka</em></button>
+<button class="game-card" data-go="roul"><span class="ico">🎡</span><b>Ruleta</b><span>Červená, čierna alebo nula. Sleduj históriu posledných čísel.</span><em>×2 · nula ×36</em></button>
+<button class="game-card" data-go="bj"><span class="ico">🃏</span><b>Blackjack</b><span>Poraz krupiéra a nepresiahni 21. Krupiér stojí na 17.</span><em>blackjack 3:2</em></button>
+<button class="game-card" data-go="dice"><span class="ico">🎲</span><b>Kocky</b><span>Tipni si súčet dvoch kociek: pod 7, presne 7 alebo nad 7.</span><em>až ×5,7</em></button>
+</div></section>
 
 <div class="table hide" id="profile">
   <div class="lbl">CasinoLes • Osobná zóna</div>
@@ -658,6 +681,12 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 
 <section class="table game-history" aria-live="polite"><div class="history-heading"><h2>Posledné kolá</h2><button id="clearHistory" type="button">Vymazať</button></div><div id="gameHistory" class="history-list"><p class="pay">Zatiaľ nemáš odohrané žiadne kolá.</p></div></section>
 
+<section class="faq" aria-label="Časté otázky"><h2>Časté otázky</h2><p>Krátko o tom, ako CasinoLes funguje.</p>
+<details><summary>Hrám o skutočné peniaze?</summary><p>Nie. Všetko sa hrá o virtuálne kredity, ktoré nemajú peňažnú hodnotu. Nedajú sa vybrať, predať ani vymeniť za ceny.</p></details>
+<details><summary>Ako získam viac kreditov?</summary><p>Raz denne si môžeš zadarmo zatočiť Christmas Wheel. Ďalšie kredity nájdeš v záložke Bonusy. Ak ti kredity dôjdu, objaví sa tlačidlo na dobitie.</p></details>
+<details><summary>Čo mi dá úroveň a XP?</summary><p>Za každé odohrané kolo získavaš skúsenosti a postupuješ na vyššiu úroveň. Postup, úspešnosť a najväčšiu výhru vidíš v Profile. Najlepších hráčov nájdeš v Rebríčku.</p></details>
+<details><summary>Treba si vytvoriť účet?</summary><p>Áno. Každý účet má vlastný zostatok a štatistiky, takže o kredity neprídeš, keď zmeníš zariadenie.</p></details>
+<div class="safe-note">CasinoLes je určený dospelým od 18 rokov. Je to zábava bez reálnych peňazí. Ak ťa hranie prestane baviť, urob si pauzu.</div></section>
 </div></div><div class="note">Medzerník = hlavná akcia · Zábava bez reálnych peňazí. <button id="reset" class="hide" style="margin-left:8px">Dobiť 1000 kreditov</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1128,5 +1157,10 @@ setInterval(()=>{touchOnline();if($("#adminPanel").style.display!=="none")loadAd
     try{await orig.call(ab)}finally{ab.disabled=false;ab.classList.remove("is-loading")}
   };
 })();
+</script>
+<script>
+document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventListener("click",function(){
+  var t=document.querySelector('.tabs button[data-t="'+c.dataset.go+'"]');if(t){t.click();var st=document.querySelector(".stage .table:not(.hide)");if(st)st.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
+})});
 </script>
 </body></html>
