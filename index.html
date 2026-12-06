@@ -556,7 +556,7 @@ body.bw-shake{animation:bwShake .5s}
 .av.emo{font-size:calc(var(--s)*.52);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .profile-avatar.emo{font-size:34px}
 .rk{position:relative;border-color:transparent!important;box-shadow:0 0 var(--gl,0px) var(--gc,transparent)}
-.rk::after{content:"";position:absolute;inset:0;border-radius:50%;padding:max(2px,var(--rw,7%));background:var(--ring);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.rk::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--frame) center/100% 100% no-repeat;pointer-events:none}
 .rank-1{--ring:conic-gradient(from 20deg,#6b3a14,#d9954e,#8a4b1f,#f0b878,#6b3a14)}
 .rank-2{--ring:conic-gradient(from 40deg,#8f3d1c,#ff9a6b,#b4532a,#ffb48a,#8f3d1c)}
 .rank-3{--ring:conic-gradient(from 10deg,#8a919c,#f4f7fb,#9aa2ad,#ffffff,#8a919c);--gl:6px;--gc:#c0c7d155}
@@ -569,6 +569,8 @@ body.bw-shake{animation:bwShake .5s}
 .rank-10{--ring:repeating-conic-gradient(#fff 0 6deg,#9fe6ff 6deg 12deg,#e3f8ff 12deg 18deg,#6fb7ff 18deg 24deg);--gl:16px;--gc:#6fe3ffaa;--rw:11%;animation:avPulse 2.8s ease-in-out infinite}
 .rank-11{--ring:repeating-conic-gradient(#fff 0 5deg,#bff0ff 5deg 10deg,#fff 10deg 15deg,#7fd0ff 15deg 20deg,#f2d6ff 20deg 25deg,#7fd0ff 25deg 30deg);--gl:20px;--gc:#bff0ffcc;--rw:12%;animation:avPulse 2.2s ease-in-out infinite}
 .rank-11::after{animation:avSpin 14s linear infinite}
+/* PNG rámy ranků: frames/rank-1.png … rank-11.png (možno nahradiť vlastnými, 512×512 priehľadné PNG) */
+.rank-1{--frame:url("frames/rank-1.png")}.rank-2{--frame:url("frames/rank-2.png")}.rank-3{--frame:url("frames/rank-3.png")}.rank-4{--frame:url("frames/rank-4.png")}.rank-5{--frame:url("frames/rank-5.png")}.rank-6{--frame:url("frames/rank-6.png")}.rank-7{--frame:url("frames/rank-7.png")}.rank-8{--frame:url("frames/rank-8.png")}.rank-9{--frame:url("frames/rank-9.png")}.rank-10{--frame:url("frames/rank-10.png")}.rank-11{--frame:url("frames/rank-11.png")}
 @keyframes avPulse{50%{box-shadow:0 0 calc(var(--gl)*1.9) 3px var(--gc)}}
 @keyframes avSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.rank-7,.rank-10,.rank-11,.rank-11::after{animation:none}}
