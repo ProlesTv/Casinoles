@@ -1191,7 +1191,7 @@ document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventL
 </script>
 <script>
 (function(){
-  var N=25,m=3,active=false,loading=false,loaded=false,gBet=0,$g=function(i){return document.getElementById(i)};
+  var N=25,m=3,active=false,loading=false,loaded=false,gBet=0,lastErr="",$g=function(i){return document.getElementById(i)};
   var grid=$g("minesGrid"),mult=$g("minesMult"),next=$g("minesNext"),cash=$g("minesCash"),startBtn=$g("minesStart"),pick=$g("minesPick");
   var fmt=function(x){return Number(x).toFixed(2).replace(".",",")+"×"},say=function(t,w){msg("#minesMsg",t,w)};
   function build(on){grid.innerHTML="";for(var i=0;i<N;i++){var b=document.createElement("button");b.type="button";b.dataset.i=i;b.setAttribute("aria-label","Políčko "+(i+1));b.disabled=!on;b.textContent="◆";if(!on)b.style.opacity=".55";grid.appendChild(b)}}
@@ -1209,7 +1209,7 @@ document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventL
   }
   async function call(fn,args){
     if(loading)return null;loading=true;
-    try{return await rpc(fn,args)}catch(e){say(e.message||"Chyba servera",0);return null}finally{loading=false}
+    try{return await rpc(fn,args)}catch(e){lastErr=e.message||"";say(lastErr||"Chyba servera",0);return null}finally{loading=false}
   }
   async function load(){
     if(loaded||!loggedIn)return;loaded=true;
@@ -1218,7 +1218,7 @@ document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventL
   }
   startBtn.addEventListener("click",async function(){
     if(active||loading||!loggedIn||!pay())return;
-    var r=await call("mines_start",{p_bet:bet,p_mines:m});if(!r)return;
+    var r=await call("mines_start",{p_bet:bet,p_mines:m});if(!r){if(/rozohran/.test(lastErr)){loaded=false;await load()}return}
     applyState(r);begin(Number(r.bet),r.mines,[],1,r.next);say("Stávka "+r.bet+" ◆. Klikni na políčko.",2);
   });
   grid.addEventListener("click",async function(e){
