@@ -957,6 +957,15 @@ async function loadLeaderboard(){
       </tr>`;
     }).join("");
     document.querySelectorAll("#leaderboard [data-av]").forEach(avPaint);
+    try{ /* rebríček nevracia id hráča, tak ho dohľadáme podľa mena */
+      const names=[...new Set(data.map(p=>p.username).filter(Boolean))].slice(0,100);
+      const {data:ids,error:idErr}=await db.rpc("get_avatar_ids",{p_usernames:names});
+      if(idErr)throw idErr;
+      const map={};(ids||[]).forEach(r=>{map[r.username]=r.id});
+      document.querySelectorAll("#leaderboard [data-av]").forEach(el=>{
+        if(!el.dataset.av&&map[el.dataset.name]){el.dataset.av=map[el.dataset.name];avPaint(el)}
+      });
+    }catch(e){console.warn("Fotky v rebríčku:",e.message||e)}
     status.style.display="none";wrap.style.display="block";
   }catch(e){
     console.error("Rebríček:",e);
