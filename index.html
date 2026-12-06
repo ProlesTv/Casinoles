@@ -491,6 +491,8 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 .mines-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:340px;margin:0 auto}
 .mines-grid button{aspect-ratio:1;padding:0;font-size:clamp(20px,6vw,28px);border-radius:12px;background:linear-gradient(145deg,#173b29,#10251b);border:1px solid rgba(233,198,107,.25);transform:none}
 .mines-grid button:hover:not(:disabled){transform:none;border-color:#E9C66B}
+@keyframes gempop{from{transform:scale(.7)}60%{transform:scale(1.1)}}@keyframes boom{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.mines-grid button.gem{animation:gempop .25s}.mines-grid.boom{animation:boom .35s}@media(prefers-reduced-motion:reduce){.mines-grid button.gem,.mines-grid.boom{animation:none}}
 .mines-grid button.gem{background:#0f4a33;border-color:#6ef0a0}.mines-grid button.bomb{background:#5a1420;border-color:#ff8b8b}.mines-grid button:disabled{opacity:1}
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
@@ -687,7 +689,7 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 <button class="big" id="roll">HODIŤ</button><div class="msg" id="m4"></div></div>
 
 <div class="table hide" id="mines"><div class="lbl">Hra o kredity</div><h2 style="color:var(--g);margin:7px 0 4px">Mines</h2>
-<p class="pay" style="margin:0 0 14px">Odkrývaj diamanty a vyhni sa mínam. Čím viac diamantov, tým vyšší násobok tvojej stávky. Vyber sa včas, trafená mína stávku vezme.</p>
+<p class="pay" style="margin:0 0 14px">Odkrývaj diamanty a vyhni sa mínam. Čím viac diamantov, tým vyšší násobok tvojej stávky. Vyber sa včas, trafená mína stávku vezme. Maximálna výhra je 1 000× stávky.</p>
 <div class="row" id="minesPick"><button data-m="3" class="on">3 míny</button><button data-m="5">5 mín</button><button data-m="10">10 mín</button></div>
 <div class="mines-info"><span>Výhra <b id="minesWin">0 ◆</b></span><span>Násobok <b id="minesMult">1,00×</b></span><span>Ďalší diamant <b id="minesNext">—</b></span></div>
 <div class="mines-grid" id="minesGrid" aria-label="Hracie pole Mines"></div>
@@ -699,7 +701,7 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
 <details><summary>🎡 Ruleta</summary><p>Vsaď na červenú alebo čiernu (výplata ×2) alebo na nulu (×36). Kolo sa rozhodne jedným otočením a posledné čísla vidíš pod kolesom.</p></details>
 <details><summary>🃏 Blackjack</summary><p>Cieľ je dostať sa bližšie k 21 ako krupiér bez prekročenia. Ťahaj kartu alebo stoj. Krupiér stojí na 17 a blackjack sa vypláca 3:2.</p></details>
 <details><summary>🎲 Kocky</summary><p>Tipni si súčet dvoch kociek: pod 7 (×2,3), presne 7 (×5,7) alebo nad 7 (×2,3).</p></details>
-<details><summary>💣 Mines</summary><p>Hracie pole má 25 políčok, z toho 3, 5 alebo 10 mín. Každý diamant zvýši násobok, no trafená mína ukončí hru. Vsadíš kredity z lišty Stávka a vyberieš sa kedykoľvek po prvom diamante. Výplata je stávka krát aktuálny násobok.</p></details>
+<details><summary>💣 Mines</summary><p>Hracie pole má 25 políčok, z toho 3, 5 alebo 10 mín. Každý diamant zvýši násobok, no trafená mína ukončí hru. Vsadíš kredity z lišty Stávka a vyberieš sa kedykoľvek po prvom diamante. Výplata je stávka krát aktuálny násobok, najviac 1 000×.</p></details>
 <details><summary>🎄 Christmas Wheel</summary><p>Raz denne si môžeš zadarmo zatočiť kolesom a získať kredity. Keď bezplatný spin vyčerpáš, uvidíš, kedy bude ďalší.</p></details>
 <details><summary>🎟️ Bonusy a úrovne</summary><p>Promo kódy zadávaš v záložke Bonusy. Za každé kolo získavaš XP, s ktorými rastie tvoja úroveň a miesto v rebríčku.</p></details>
 </section>
@@ -1193,7 +1195,7 @@ document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventL
 (function(){
   var N=25,m=3,active=false,loading=false,loaded=false,gBet=0,lastErr="",$g=function(i){return document.getElementById(i)};
   var winEl=$g("minesWin"),grid=$g("minesGrid"),mult=$g("minesMult"),next=$g("minesNext"),cash=$g("minesCash"),startBtn=$g("minesStart"),pick=$g("minesPick");
-  var kr=function(v){return Number(v).toLocaleString("sk-SK")+" ◆"},fmt=function(x){return Number(x).toFixed(2).replace(".",",")+"×"},say=function(t,w){msg("#minesMsg",t,w)};
+  var sound=function(k,n){if(typeof snd!=="function")return;var S={gem:[[520+Math.min(n||0,20)*28,.07,"triangle"]],bomb:[[150,.2,"sawtooth"],[90,.35,"sawtooth"]],cash:[[660,.08],[880,.15]],win:[[523,.12],[659,.12],[784,.12],[1047,.3]]};if(S[k])snd(S[k])},kr=function(v){return Number(v).toLocaleString("sk-SK")+" ◆"},fmt=function(x){return Number(x).toFixed(2).replace(".",",")+"×"},say=function(t,w){msg("#minesMsg",t,w)};
   function build(on){grid.innerHTML="";for(var i=0;i<N;i++){var b=document.createElement("button");b.type="button";b.dataset.i=i;b.setAttribute("aria-label","Políčko "+(i+1));b.disabled=!on;b.textContent="◆";if(!on)b.style.opacity=".55";grid.appendChild(b)}}
   function gem(i){var b=grid.children[i];b.textContent="💎";b.classList.add("gem");b.disabled=true}
   function setPick(dis){pick.querySelectorAll("button").forEach(function(x){x.disabled=dis})}
@@ -1224,16 +1226,16 @@ document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventL
   grid.addEventListener("click",async function(e){
     var b=e.target.closest("button");if(!b||!active||loading||b.disabled)return;var i=+b.dataset.i;
     var r=await call("mines_reveal",{p_index:i});if(!r)return;
-    if(r.hit){applyState(r);finish(r,i);say("Trafil si mínu. Stávka "+gBet+" ◆ je preč.",0);logGame("Mines","Mína",-gBet);return}
-    gem(i);
-    if(r.over){applyState(r);finish(r,-1);mult.textContent=fmt(r.mult);winEl.textContent=kr(r.payout);say("Všetky diamanty! Výhra "+r.payout+" ◆",1);logGame("Mines","Všetky diamanty",r.payout-gBet);confetti();return}
+    if(r.hit){applyState(r);finish(r,i);sound("bomb");grid.classList.remove("boom");void grid.offsetWidth;grid.classList.add("boom");say("Trafil si mínu. Stávka "+gBet+" ◆ je preč.",0);logGame("Mines","Mína",-gBet);return}
+    gem(i);sound("gem",r.k||0);
+    if(r.over){applyState(r);finish(r,-1);mult.textContent=fmt(r.mult);winEl.textContent=kr(r.payout);say((r.capped?"Maximálna výhra 1 000×! Vyplatené ":"Všetky diamanty! Výhra ")+r.payout+" ◆",1);logGame("Mines",r.capped?"Max. výhra":"Všetky diamanty",r.payout-gBet);confetti();sound("win");return}
     mult.textContent=fmt(r.mult);winEl.textContent=kr(Math.floor(gBet*r.mult));next.textContent=fmt(r.next);cash.disabled=false;say("Diamantov: "+r.k,2);
   });
   cash.addEventListener("click",async function(){
     if(!active||loading)return;
     var r=await call("mines_cashout");if(!r)return;
     applyState(r);finish(r,-1);mult.textContent=fmt(r.mult);winEl.textContent=kr(r.payout);say("Vybral si "+r.payout+" ◆ ("+fmt(r.mult)+")",1);
-    logGame("Mines",fmt(r.mult),r.payout-gBet);if(r.payout>=gBet*5)confetti();
+    logGame("Mines",fmt(r.mult),r.payout-gBet);sound("cash");if(r.payout>=gBet*5){confetti();sound("win")}
   });
   pick.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;m=+b.dataset.m;pick.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)})});
   document.querySelector('.tabs button[data-t="mines"]').addEventListener("click",load);
