@@ -550,6 +550,47 @@ body.bw-shake{animation:bwShake .5s}
 .account .av{margin-right:2px}
 .leaderboard-table td .av{vertical-align:middle;margin-right:8px}
 .leaderboard-podium-card .av{display:grid;margin:0 auto 6px}
+
+/* CasinoLes – ranky, rámy avatarov */
+.av.emo{font-size:calc(var(--s)*.52);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.profile-avatar.emo{font-size:34px}
+.rk{position:relative;border-color:transparent!important;box-shadow:0 0 var(--gl,0px) var(--gc,transparent)}
+.rk::after{content:"";position:absolute;inset:0;border-radius:50%;padding:max(2px,var(--rw,7%));background:var(--ring);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.rank-1{--ring:conic-gradient(from 20deg,#6b3a14,#d9954e,#8a4b1f,#f0b878,#6b3a14)}
+.rank-2{--ring:conic-gradient(from 40deg,#8f3d1c,#ff9a6b,#b4532a,#ffb48a,#8f3d1c)}
+.rank-3{--ring:conic-gradient(from 10deg,#8a919c,#f4f7fb,#9aa2ad,#ffffff,#8a919c);--gl:6px;--gc:#c0c7d155}
+.rank-4{--ring:conic-gradient(from 60deg,#3d4a5c,#9fb2c8,#566377,#cfdcec,#3d4a5c);--gl:6px;--gc:#8fa3bb55}
+.rank-5{--ring:conic-gradient(from 0deg,#050505,#5a5a64,#0a0a0a,#34343a,#050505);--gl:10px;--gc:#ffffff30;--rw:9%}
+.rank-6{--ring:conic-gradient(#d9dde8,#fff,#c3b7dc,#e8f4f0,#f4d6e6,#d9dde8);--gl:10px;--gc:#ece8f755;--rw:9%}
+.rank-7{--ring:conic-gradient(#7a2cff,#d98cff,#5a12d6,#b36bff,#7a2cff);--gl:14px;--gc:#9b5cffaa;--rw:9%;animation:avPulse 2.4s ease-in-out infinite}
+.rank-8{--ring:conic-gradient(from 30deg,#b76e79,#f7cfc6,#d4958f,#ffe3d8,#b76e79);--gl:12px;--gc:#f0a8a077;--rw:10%}
+.rank-9{--ring:repeating-conic-gradient(#ffd66b 0 12deg,#e63946 12deg 18deg,#ffd66b 18deg 30deg,#2b6cff 30deg 36deg,#ffd66b 36deg 48deg,#2fbf71 48deg 54deg,#ffd66b 54deg 60deg);--gl:14px;--gc:#f5c451aa;--rw:11%}
+.rank-10{--ring:repeating-conic-gradient(#fff 0 6deg,#9fe6ff 6deg 12deg,#e3f8ff 12deg 18deg,#6fb7ff 18deg 24deg);--gl:16px;--gc:#6fe3ffaa;--rw:11%;animation:avPulse 2.8s ease-in-out infinite}
+.rank-11{--ring:repeating-conic-gradient(#fff 0 5deg,#bff0ff 5deg 10deg,#fff 10deg 15deg,#7fd0ff 15deg 20deg,#f2d6ff 20deg 25deg,#7fd0ff 25deg 30deg);--gl:20px;--gc:#bff0ffcc;--rw:12%;animation:avPulse 2.2s ease-in-out infinite}
+.rank-11::after{animation:avSpin 14s linear infinite}
+@keyframes avPulse{50%{box-shadow:0 0 calc(var(--gl)*1.9) 3px var(--gc)}}
+@keyframes avSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.rank-7,.rank-10,.rank-11,.rank-11::after{animation:none}}
+.av-picker{margin:0 0 18px;padding:16px;border:1px solid var(--lux-line,#ffffff22);border-radius:16px;background:#0003;text-align:left}
+.rk-opts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.av-opt{width:46px;height:46px;padding:0;display:grid;place-items:center;font-size:24px;border-radius:12px}
+.av-opt.on{background:var(--gold);box-shadow:0 0 0 2px #fff3}
+.av-hint{font:12px system-ui,sans-serif;color:var(--mu);margin-top:6px}
+.rank-now{margin:14px 0 18px;padding:16px 18px;border:1px solid var(--lux-line,#ffffff22);border-radius:16px;background:#0003;text-align:left;font:14px system-ui,sans-serif;color:var(--tx)}
+.rank-now b{color:var(--g)}
+.rank-bar{height:8px;border-radius:9px;background:#ffffff1f;overflow:hidden;margin-top:10px}.rank-bar div{height:100%;background:var(--gold);transition:width .6s}
+.rank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px}
+.rank-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px 16px;border:1px solid #ffffff1c;border-top:3px solid var(--rc);border-radius:18px;background:linear-gradient(160deg,#15120c,#09090a);text-align:center}
+.rank-card.cur{border-color:var(--rc);box-shadow:0 0 26px -8px var(--rc)}
+.rank-card.locked .av{filter:grayscale(.7) brightness(.7)}
+.rank-no{position:absolute;top:9px;left:13px;font:700 11px system-ui,sans-serif;color:var(--mu);letter-spacing:.04em}
+.rank-card.cur .rank-no{color:var(--rc)}
+.rank-card h3{font:700 19px Georgia,serif;color:var(--tx);margin-top:8px}
+.rank-sub{font:12px system-ui,sans-serif;color:var(--mu);margin-bottom:6px}
+.rank-row{display:flex;justify-content:space-between;gap:12px;width:100%;padding:9px 0;border-top:1px solid #ffffff14;font:13px system-ui,sans-serif;text-align:right}
+.rank-row span{color:var(--mu);text-align:left}.rank-row b{color:var(--tx)}
+.rank-act{width:100%;margin-top:auto;padding-top:10px;font:600 12px system-ui,sans-serif}.rank-act.dim{color:var(--mu)}.rank-act.ok{color:#8fda9d}
+.rank-claim{width:100%;margin-top:auto;padding:10px 12px;font-size:14px}
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
 <img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
@@ -603,7 +644,7 @@ body.bw-shake{animation:bwShake .5s}
 <div class="wrap" id="app" style="visibility:hidden">
 <header><h1><img class="app-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.replaceWith('CasinoLes')"><small>Hra len o virtuálne kredity</small></h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="account"><span class="av" id="hdrAv" data-av="" data-name=""></span>Účet: <b id="accountName">—</b></div><button id="logoutBtn">Odhlásiť</button><button id="mute" title="Zvuk">🔊</button><div class="bal" id="bal">0</div></div></header>
 <div class="winfeed" id="winFeed" aria-live="polite"><span class="wf-title">🔥 Live výhry</span><div class="wf-list" id="winFeedList"><span class="wf-empty">Čakáme na prvú veľkú výhru…</span></div></div>
-<div class="shell"><aside class="side"><nav class="tabs" aria-label="Hlavná navigácia"><div class="nav-label">Hry</div><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="mines">💣 Mines</button><button data-t="plinko">🔻 Plinko</button><div class="nav-label">Môj účet</div><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><div class="nav-label">Informácie</div><button data-t="rules">📖 Pravidlá</button><button data-t="faq">❓ Časté otázky</button><div class="nav-label">Event a komunita</div><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></nav><div class="stats" id="st"></div></aside><div class="stage">
+<div class="shell"><aside class="side"><nav class="tabs" aria-label="Hlavná navigácia"><div class="nav-label">Hry</div><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="mines">💣 Mines</button><button data-t="plinko">🔻 Plinko</button><div class="nav-label">Môj účet</div><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="ranks">🎖️ Ranky</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><div class="nav-label">Informácie</div><button data-t="rules">📖 Pravidlá</button><button data-t="faq">❓ Časté otázky</button><div class="nav-label">Event a komunita</div><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></nav><div class="stats" id="st"></div></aside><div class="stage">
 <section id="eventHero">
   <div class="eyebrow">CasinoLes presents · December 2026</div>
   <h2>Vianočné kúzlo je tu!</h2>
@@ -631,6 +672,7 @@ body.bw-shake{animation:bwShake .5s}
       <div class="av-actions"><button type="button" id="avPick">📷 Zmeniť fotku</button><button type="button" id="avRemove" class="hide">Odstrániť</button><input type="file" id="avFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden><span class="av-msg" id="avMsg" role="status"></span></div>
     </div>
   </div>
+  <div class="av-picker" id="avPicker"></div>
   <div class="profile-grid">
     <div class="profile-card"><div class="k">Virtuálny zostatok</div><div class="v" id="profileBalance">0 ◆</div></div>
     <div class="profile-card"><div class="k">Úroveň</div><div class="v" id="profileLevel">1</div></div>
@@ -666,6 +708,14 @@ body.bw-shake{animation:bwShake .5s}
       <tbody id="leaderboardRows"></tbody>
     </table>
   </div>
+</div>
+
+<div class="table hide" id="ranks">
+  <div class="lbl">CasinoLes • Postup a odmeny</div>
+  <h2 style="color:var(--g);margin:7px 0 10px">🎖️ Ranky</h2>
+  <p class="pay" style="text-align:left">Hraj, získavaj skúsenosti a stúpaj v rankoch. Každý rank odomkne nový rám avatara, nové avatary a odmenu v kreditoch.</p>
+  <div class="rank-now" id="ranksNow"></div>
+  <div class="rank-grid" id="ranksGrid"></div>
 </div>
 
 <div class="table hide" id="rewards">
@@ -791,28 +841,98 @@ let S=1000,bet=50,busy=false,mute=false,ST={hry:0,vyhry:0,naj:0,xp:0},AC,loggedI
 const usernameEmail=name=>name.trim().toLowerCase()+"@royalpython.local";
 const escapeHtml=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-/* ===== Profilové fotky (Supabase Storage, bucket "avatars") ===== */
-const AV={base:SUPABASE_URL+"/storage/v1/object/public/avatars/",st:{},ver:{},uid:null};
+/* ===== Ranky + profilové fotky ===== */
+const RANKS=[{"n": 1, "name": "Nováčik", "min": 1, "frame": "Bronzový rám", "color": "#cd7f32", "prize": 0, "presets": ["🙂", "😎", "🤠", "🦊", "🐼", "🍀"]}, {"n": 2, "name": "Štamgast", "min": 3, "frame": "Medený rám", "color": "#c8643c", "prize": 2500, "presets": ["🎲", "🃏", "🎰", "🍒"]}, {"n": 3, "name": "Kartový žralok", "min": 5, "frame": "Strieborný rám", "color": "#c0c7d1", "prize": 5000, "presets": ["🦁", "🐯", "🦈", "🐺"]}, {"n": 4, "name": "Šéf stola", "min": 8, "frame": "Oceľový rám", "color": "#8fa3bb", "prize": 10000, "presets": ["🦅", "🐉", "🔥", "🦂"]}, {"n": 5, "name": "High Roller", "min": 12, "frame": "Onyxový rám", "color": "#8a8a94", "prize": 17500, "presets": ["🥷", "🧙", "🎩", "🦉"]}, {"n": 6, "name": "VIP", "min": 16, "frame": "Platinový rám", "color": "#ece8f7", "prize": 25000, "presets": ["🦄", "🐋", "🪐", "🧿"]}, {"n": 7, "name": "Neon Ace", "min": 20, "frame": "Ametystový rám", "color": "#a66bff", "prize": 37500, "presets": ["🤖", "👾", "🛸", "🌌"]}, {"n": 8, "name": "Kráľovský", "min": 25, "frame": "Rám z ružového zlata", "color": "#f0a8a0", "prize": 50000, "presets": ["🤴", "👸", "🦚", "🏰"]}, {"n": 9, "name": "Legenda", "min": 30, "frame": "Zlatý rám s drahokamami", "color": "#f5c451", "prize": 75000, "presets": ["🧛", "🧞", "🐲", "🦇"]}, {"n": 10, "name": "Ikona", "min": 40, "frame": "Diamantový rám", "color": "#6fe3ff", "prize": 100000, "presets": ["💎", "🌟", "🔮", "🦋"]}, {"n": 11, "name": "Ikona MAX", "min": 50, "frame": "Diamantový rám MAX", "color": "#bff0ff", "prize": 150000, "presets": ["🏆", "👑", "🧠", "🦾"]}];
+const nfk=n=>Number(n).toLocaleString("sk-SK");
+const lvlOfXp=xp=>{xp=Math.max(0,Number(xp)||0);let l=1;while(xp>=l*l*50)l++;return l};
+const xpForLevel=l=>(l-1)*(l-1)*50;
+const rankIdx=l=>{let r=0;RANKS.forEach((x,i)=>{if(l>=x.min)r=i});return r};
+const rankOf=l=>RANKS[rankIdx(l)];
+const AV={base:SUPABASE_URL+"/storage/v1/object/public/avatars/",st:{},ver:{},uid:null,card:{},asked:{},noCards:false,claims:new Set(),claimsOk:false};
 const avUrl=uid=>AV.base+uid+"/avatar"+(AV.ver[uid]?"?v="+AV.ver[uid]:"");
+let avQ=new Set(),avT=0,avPickKey="";
+function avNeed(uid){if(!uid||AV.noCards||AV.card[uid]||AV.asked[uid])return;AV.asked[uid]=1;avQ.add(uid);clearTimeout(avT);avT=setTimeout(avFlush,60)}
+async function avFlush(){
+  const ids=[...avQ].slice(0,100);ids.forEach(i=>avQ.delete(i));
+  if(avQ.size)avT=setTimeout(avFlush,60);
+  if(!ids.length)return;
+  try{
+    const {data,error}=await db.rpc("get_player_cards",{p_ids:ids,p_usernames:[]});
+    if(error)throw error;
+    (data||[]).forEach(r=>{AV.card[r.id]={level:Number(r.level)||1,preset:r.preset||null}});
+    ids.forEach(id=>{if(!AV.card[id])AV.card[id]={level:1,preset:null};avRepaint(id)});
+  }catch(e){AV.noCards=true;console.warn("Karty hráčov:",e.message||e)}
+}
 function avPaint(el){
   const uid=el.dataset.av||"",name=el.dataset.name||"";
-  const n=el.classList.contains("profile-avatar")?2:1;
+  const big=el.classList.contains("profile-avatar"),card=uid?AV.card[uid]:null;
+  if(uid&&!card)avNeed(uid);
+  const lv=el.dataset.level?(Number(el.dataset.level)||1):(uid&&uid===AV.uid?lvl():(card?card.level:1));
+  const ri=el.dataset.rank?Number(el.dataset.rank)-1:rankIdx(lv);
+  el.classList.add("rk");
+  for(let i=0;i<RANKS.length;i++)el.classList.toggle("rank-"+(i+1),i===ri);
+  if(!el.dataset.rank)el.title=RANKS[ri].name+" · úroveň "+lv;
+  const preset=card&&card.preset;
+  if(preset){el.style.backgroundImage="";el.classList.add("emo");el.textContent=preset;return}
+  el.classList.remove("emo");
   const st=uid?AV.st[uid]:"none";
   if(st==="ok"){el.style.backgroundImage='url("'+avUrl(uid)+'")';el.style.backgroundSize="cover";el.style.backgroundPosition="center";el.textContent="";return}
-  el.style.backgroundImage="";el.textContent=(name.trim().slice(0,n)||"H").toUpperCase();
-  if(!st){AV.st[uid]="loading";const im=new Image();im.onload=()=>{AV.st[uid]="ok";avRepaint(uid)};im.onerror=()=>{AV.st[uid]="none";avRepaint(uid)};im.src=avUrl(uid)}
+  el.style.backgroundImage="";el.textContent=(name.trim().slice(0,big?2:1)||"H").toUpperCase();
+  if(uid&&!st){AV.st[uid]="loading";const im=new Image();im.onload=()=>{AV.st[uid]="ok";avRepaint(uid)};im.onerror=()=>{AV.st[uid]="none";avRepaint(uid)};im.src=avUrl(uid)}
 }
 function avRepaint(uid){
   document.querySelectorAll('[data-av="'+uid+'"]').forEach(avPaint);
   if(uid&&uid===AV.uid){const r=document.querySelector("#avRemove");if(r)r.classList.toggle("hide",AV.st[uid]!=="ok")}
 }
 function avMake(uid,name,size){
-  const s=document.createElement("span");s.className="av";if(size)s.style.setProperty("--s",size+"px");
-  s.dataset.av=uid||"";s.dataset.name=name||"";avPaint(s);return s;
+  const sp=document.createElement("span");sp.className="av";if(size)sp.style.setProperty("--s",size+"px");
+  sp.dataset.av=uid||"";sp.dataset.name=name||"";avPaint(sp);return sp;
+}
+function avRenderPicker(){
+  const box=document.querySelector("#avPicker");if(!box||!AV.uid)return;
+  const lv=lvl(),card=AV.card[AV.uid],cur=(card&&card.preset)||"";
+  const key=lv+"|"+cur+"|"+(card?1:0);if(key===avPickKey)return;avPickKey=key;
+  const open=RANKS.filter(r=>lv>=r.min);
+  const total=RANKS.reduce((a,r)=>a+r.presets.length,0),have=open.reduce((a,r)=>a+r.presets.length,0);
+  box.innerHTML='<div class="lbl">Avatary · odomknuté '+have+' / '+total+'</div><div class="rk-opts">'+
+    open.map(r=>r.presets.map(p=>'<button type="button" class="av-opt'+(p===cur?' on':'')+'" data-k="'+p+'" title="'+r.name+'">'+p+'</button>').join("")).join("")+
+    '</div><div class="av-actions"><button type="button" id="avUsePhoto"'+(cur?'':' disabled')+'>📷 Použiť moju fotku</button><span class="av-msg" id="avPickMsg" role="status"></span></div>'+
+    '<p class="av-hint">Ďalšie avatary a rámy odomkneš s vyšším rankom – pozri 🎖️ Ranky.</p>';
 }
 function avSyncSelf(name){
   for(const sel of ["#profileAvatar","#hdrAv"]){const el=document.querySelector(sel);if(el){el.dataset.av=AV.uid||"";el.dataset.name=name||"";avPaint(el)}}
   if(AV.uid)avRepaint(AV.uid);
+  avRenderPicker();
+}
+function renderRanks(){
+  const grid=document.querySelector("#ranksGrid");if(!grid)return;
+  const lv=lvl(),xp=Math.max(0,Number(ST.xp)||0),cur=rankIdx(lv),r0=RANKS[cur],nx=RANKS[cur+1];
+  const nm=(document.querySelector("#accountName").textContent||"Hráč");
+  let now='Tvoj rank: <b>'+r0.name+'</b> · úroveň <b>'+lv+'</b> · '+nfk(xp)+' XP';
+  if(nx){const need=xpForLevel(nx.min),from=xpForLevel(r0.min);now+='<br>Ďalší rank <b>'+nx.name+'</b> od úrovne '+nx.min+' – chýba '+nfk(Math.max(0,need-xp))+' XP<div class="rank-bar"><div style="width:'+Math.max(0,Math.min(100,100*(xp-from)/(need-from)))+'%"></div></div>'}
+  else now+='<br>Dosiahol si najvyšší rank. 👑';
+  document.querySelector("#ranksNow").innerHTML=now;
+  grid.innerHTML=RANKS.map((r,i)=>{
+    const nx2=RANKS[i+1],range=nx2?(r.min===nx2.min-1?'Úroveň '+r.min:'Úrovne '+r.min+'–'+(nx2.min-1)):'Úroveň '+r.min+'+';
+    const reached=lv>=r.min,done=AV.claims.has(r.n);let act;
+    if(!r.prize)act='<div class="rank-act dim">Štartovací rank</div>';
+    else if(!reached)act='<div class="rank-act dim">🔒 Odomkne sa na úrovni '+r.min+' (chýba '+nfk(Math.max(0,xpForLevel(r.min)-xp))+' XP)</div>';
+    else if(done)act='<div class="rank-act ok">✔ Odmena vyzdvihnutá</div>';
+    else if(AV.claimsOk)act='<button type="button" class="big rank-claim" data-claim="'+r.n+'">Vyzdvihnúť '+nfk(r.prize)+' ◆</button>';
+    else act='<div class="rank-act dim">Odmeny ešte nie sú nastavené (spusti ranky.sql)</div>';
+    return '<div class="rank-card'+(i===cur?' cur':'')+(reached?'':' locked')+'" style="--rc:'+r.color+'"><div class="rank-no">'+(i===cur?'TVOJ RANK':'Rank '+r.n)+'</div>'+
+      '<span class="av" style="--s:92px" data-av="'+(AV.uid||'')+'" data-name="'+escapeHtml(nm)+'" data-rank="'+r.n+'"></span>'+
+      '<h3>'+r.name+'</h3><div class="rank-sub">'+range+' · '+r.frame+'</div>'+
+      '<div class="rank-row"><span>Odmena</span><b>'+(r.prize?nfk(r.prize)+' ◆':'—')+'</b></div>'+
+      '<div class="rank-row"><span>Avatary</span><b>'+r.presets.join(' ')+'</b></div>'+
+      '<div class="rank-row"><span>Rám</span><b>'+r.frame+'</b></div>'+act+'</div>';
+  }).join("");
+  grid.querySelectorAll("[data-av]").forEach(avPaint);
+}
+async function loadRanks(){
+  try{const {data,error}=await db.rpc("get_my_rank_claims");if(error)throw error;AV.claims=new Set((data||[]).map(Number));AV.claimsOk=true}
+  catch(e){AV.claimsOk=false;console.warn("Ranky:",e.message||e)}
+  renderRanks();
 }
 async function getProfile(){
   const {data:{user}}=await db.auth.getUser();
@@ -917,7 +1037,7 @@ async function loadAdmin(){
 $("#refreshAdmin").onclick=loadAdmin;
 $("#adminSearch").addEventListener("input",renderAdminPlayers);
 
-const leaderboardAv=(p,size)=>`<span class="av" style="--s:${size}px" data-av="${escapeHtml(p.id||p.user_id||"")}" data-name="${escapeHtml(p.username||"")}"></span>`;
+const leaderboardAv=(p,size)=>`<span class="av" style="--s:${size}px" data-av="${escapeHtml(p.id||p.user_id||"")}" data-name="${escapeHtml(p.username||"")}"${p.xp!=null?` data-level="${lvlOfXp(p.xp)}"`:""}></span>`;
 function leaderboardLevel(xp){
   let level=1;
   while(Number(xp||0)>=level*level*50) level++;
@@ -953,19 +1073,19 @@ async function loadLeaderboard(){
         <td>${games.toLocaleString("sk-SK")}</td>
         <td>${wins.toLocaleString("sk-SK")}</td>
         <td>${best.toLocaleString("sk-SK")} ◆</td>
-        <td>${leaderboardLevel(xp)}</td>
+        <td>${leaderboardLevel(xp)} <small>${rankOf(leaderboardLevel(xp)).name}</small></td>
       </tr>`;
     }).join("");
     document.querySelectorAll("#leaderboard [data-av]").forEach(avPaint);
     try{ /* rebríček nevracia id hráča, tak ho dohľadáme podľa mena */
       const names=[...new Set(data.map(p=>p.username).filter(Boolean))].slice(0,100);
-      const {data:ids,error:idErr}=await db.rpc("get_avatar_ids",{p_usernames:names});
-      if(idErr)throw idErr;
-      const map={};(ids||[]).forEach(r=>{map[r.username]=r.id});
+      const {data:cards,error:cErr}=await db.rpc("get_player_cards",{p_ids:[],p_usernames:names});
+      if(cErr)throw cErr;
+      const map={};(cards||[]).forEach(r=>{map[r.username]=r.id;AV.card[r.id]={level:Number(r.level)||1,preset:r.preset||null}});
       document.querySelectorAll("#leaderboard [data-av]").forEach(el=>{
         if(!el.dataset.av&&map[el.dataset.name]){el.dataset.av=map[el.dataset.name];avPaint(el)}
       });
-    }catch(e){console.warn("Fotky v rebríčku:",e.message||e)}
+    }catch(e){console.warn("Avatary v rebríčku:",e.message||e)}
     status.style.display="none";wrap.style.display="block";
   }catch(e){
     console.error("Rebríček:",e);
@@ -1082,7 +1202,7 @@ $('#chatForm').addEventListener('submit',async e=>{
 $('#chatRefresh').onclick=()=>startChat();
 
 $$(".tabs button").forEach(b=>b.onclick=()=>{if(busy)return;if(window.plinkoBusy&&b.dataset.t!=="plinko"){const pm=$("#m5");if(pm)pm.textContent="Počkaj, kým dopadnú všetky guľôčky.";return}$$(".tabs button").forEach(x=>x.classList.toggle("on",x==b));
- $$(".table:not(.game-history)").forEach(t=>t.classList.toggle("hide",t.id!=b.dataset.t));const G=["slots","roul","bj","dice","mines","plinko"].includes(b.dataset.t);$(".bets").classList.toggle("hide",!G);$(".game-history").classList.toggle("hide",!G);if(b.dataset.t==="leaderboard")loadLeaderboard();if(b.dataset.t==="notifications")loadNotifications();if(b.dataset.t==="liveChat")startChat()});
+ $$(".table:not(.game-history)").forEach(t=>t.classList.toggle("hide",t.id!=b.dataset.t));const G=["slots","roul","bj","dice","mines","plinko"].includes(b.dataset.t);$(".bets").classList.toggle("hide",!G);$(".game-history").classList.toggle("hide",!G);if(b.dataset.t==="leaderboard")loadLeaderboard();if(b.dataset.t==="ranks")loadRanks();if(b.dataset.t==="notifications")loadNotifications();if(b.dataset.t==="liveChat")startChat()});
 $("#reset").onclick=async()=>{try{applyState(await rpc("refill_if_broke"))}catch(e){alert(e.message)}};
 
 /* AUTOMAT */
@@ -1716,7 +1836,10 @@ setInterval(()=>{
       const blob=await square(f);
       const {error}=await db.storage.from("avatars").upload(uid+"/avatar",blob,{upsert:true,contentType:blob.type,cacheControl:"60"});
       if(error)throw error;
-      AV.st[uid]="ok";AV.ver[uid]=Date.now();avRepaint(uid);say("Fotka bola zmenená ✔");
+      AV.st[uid]="ok";AV.ver[uid]=Date.now();
+      AV.card[uid]={...(AV.card[uid]||{level:lvl()}),preset:null};avPickKey="";
+      try{await db.rpc("set_avatar_preset",{p_key:null})}catch(_){}
+      avRepaint(uid);avRenderPicker();say("Fotka bola zmenená ✔");
     }catch(e){console.error("Avatar:",e);say(nice(e),1)}
     finally{pick.disabled=rm.disabled=false}
   };
@@ -1730,6 +1853,30 @@ setInterval(()=>{
     }catch(e){console.error("Avatar:",e);say(nice(e),1)}
     finally{pick.disabled=rm.disabled=false}
   };
+})();
+</script>
+
+<script>
+/* CasinoLes – výber avatara a odmeny za ranky */
+(function(){
+  const nice=e=>{const m=(e&&e.message)||"Chyba";return/does not exist|schema cache|could not find/i.test(m)?"Ranky ešte nie sú nastavené v Supabase (spusti ranky.sql).":m};
+  $("#avPicker").addEventListener("click",async e=>{
+    const b=e.target.closest("[data-k],#avUsePhoto");if(!b||!AV.uid||b.disabled)return;
+    const uid=AV.uid,k=b.id==="avUsePhoto"?null:b.dataset.k;let text="Hotovo ✔",bad=false;
+    try{
+      const {error}=await db.rpc("set_avatar_preset",{p_key:k});if(error)throw error;
+      AV.card[uid]={...(AV.card[uid]||{level:lvl()}),preset:k};avPickKey="";avRepaint(uid);avRenderPicker();
+    }catch(err){text=nice(err);bad=true}
+    const m=$("#avPickMsg");if(m){m.textContent=text;m.style.color=bad?"#ff9999":"#8fda9d"}
+  });
+  $("#ranksGrid").addEventListener("click",async e=>{
+    const b=e.target.closest("[data-claim]");if(!b)return;b.disabled=true;
+    try{
+      const n=Number(b.dataset.claim),r=await rpc("claim_rank_prize",{p_rank:n});
+      AV.claims.add(n);applyState({balance:r.balance});confetti();
+      snd([[523,.12],[659,.12],[784,.12],[1047,.3]]);renderRanks();
+    }catch(err){b.disabled=false;alert(nice(err))}
+  });
 })();
 </script>
 </body></html>
