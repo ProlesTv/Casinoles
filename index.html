@@ -277,7 +277,7 @@ h1 small{color:#c7b995;-webkit-text-fill-color:#c7b995}
  background:conic-gradient(#9d2435 0deg 45deg,#155638 45deg 90deg,#bd8d37 90deg 135deg,#17462e 135deg 180deg,#9d2435 180deg 225deg,#155638 225deg 270deg,#bd8d37 270deg 315deg,#17462e 315deg 360deg);
  transition:transform 5.2s cubic-bezier(.12,.78,.12,1);will-change:transform}
 .wheel-disc:before{content:"";position:absolute;inset:12px;border:2px dashed #f8e8b8a8;border-radius:50%}
-.wheel-label{position:absolute;left:50%;top:50%;width:50%;height:26px;transform-origin:0 50%;display:flex;align-items:center;padding-left:22px;color:#fff4d5;font:800 clamp(12px,2vw,16px) system-ui;text-shadow:0 2px 3px #000;letter-spacing:.02em}
+.wheel-label{position:absolute;left:50%;top:50%;width:50%;height:26px;margin-top:-13px;transform-origin:0 50%;display:flex;align-items:center;justify-content:flex-end;padding-right:20px;color:#fff4d5;font:800 clamp(12px,2vw,16px) system-ui;text-shadow:0 2px 3px #000;letter-spacing:.02em}
 .wheel-hub{position:absolute;z-index:2;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;border:4px solid #f3d88e;background:radial-gradient(circle,#285b3c,#102719 70%);box-shadow:0 5px 18px #0009;color:#ffe9ac;font:28px Georgia,serif}
 .wheel-info{padding:18px;border:1px solid #d7b65b44;border-radius:16px;background:#061b12aa}
 .wheel-info h3{color:#f2d995;font:600 22px Georgia,serif;margin-bottom:8px}
@@ -286,6 +286,11 @@ h1 small{color:#c7b995;-webkit-text-fill-color:#c7b995}
 .wheel-prize-list span{padding:9px 10px;border:1px solid #ffffff17;border-radius:9px;background:#ffffff08;color:#eee0bd;font:12px system-ui}
 #wheelMessage{min-height:28px;margin-top:12px;color:#f5dfa0;font:700 15px system-ui}
 #wheelCooldown{color:#aeb9a8;font:11px/1.5 system-ui;margin-top:8px}
+.wheel-label.gold{color:#2a1d00;text-shadow:0 1px 0 #fff3c4aa}
+.wheel-stage.spin{filter:drop-shadow(0 0 18px #f5c45166)}.wheel-stage.won .wheel-disc{box-shadow:0 0 0 5px #422e12,0 0 46px 6px #f5c451aa,inset 0 0 0 3px #fff4c4}
+.wheel-pointer.tick{animation:ptick .09s}@keyframes ptick{50%{transform:translateX(-50%) rotate(-9deg)}}
+@media(prefers-reduced-motion:reduce){.wheel-pointer.tick{animation:none}}
+#wheelCooldown b{color:#f5dfa0;font-variant-numeric:tabular-nums}
 #spinWheel:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:700px){.wheel-layout{grid-template-columns:1fr}.wheel-stage{width:min(82vw,340px)}#eventHero h2,#eventHero p{max-width:78%}#eventHero:after{right:10px;opacity:.45}}
 @media(max-width:460px){#eventHero{padding:18px 15px}#eventHero h2{font-size:24px;max-width:80%}#eventHero p{font-size:12px;max-width:78%}#eventHero:after{font-size:58px;right:6px}.wheel-info{padding:14px}}
@@ -642,14 +647,14 @@ body{background-color:#060b08;background-image:radial-gradient(ellipse at 15% -1
     <div class="wheel-stage" aria-label="Vianočné koleso šťastia">
       <div class="wheel-pointer"></div>
       <div class="wheel-disc" id="wheelDisc">
-        <span class="wheel-label" style="transform:rotate(22.5deg)">100 ◆</span>
-        <span class="wheel-label" style="transform:rotate(67.5deg)">200 ◆</span>
-        <span class="wheel-label" style="transform:rotate(112.5deg)">300 ◆</span>
-        <span class="wheel-label" style="transform:rotate(157.5deg)">500 ◆</span>
-        <span class="wheel-label" style="transform:rotate(202.5deg)">1 000 ◆</span>
-        <span class="wheel-label" style="transform:rotate(247.5deg)">50 ◆</span>
-        <span class="wheel-label" style="transform:rotate(292.5deg)">150 ◆</span>
-        <span class="wheel-label" style="transform:rotate(337.5deg)">250 ◆</span>
+        <span class="wheel-label" style="transform:rotate(-67.5deg)">100 ◆</span>
+        <span class="wheel-label" style="transform:rotate(-22.5deg)">200 ◆</span>
+        <span class="wheel-label gold" style="transform:rotate(22.5deg)">300 ◆</span>
+        <span class="wheel-label" style="transform:rotate(67.5deg)">500 ◆</span>
+        <span class="wheel-label" style="transform:rotate(112.5deg)">1 000 ◆</span>
+        <span class="wheel-label" style="transform:rotate(157.5deg)">50 ◆</span>
+        <span class="wheel-label gold" style="transform:rotate(202.5deg)">150 ◆</span>
+        <span class="wheel-label" style="transform:rotate(247.5deg)">250 ◆</span>
       </div>
       <div class="wheel-hub">❄</div>
     </div>
@@ -1085,32 +1090,48 @@ setInterval(()=>{touchOnline();if($("#adminPanel").style.display!=="none")loadAd
 
 // CHRISTMAS LUCKY WHEEL — cooldown a výhra sú na serveri
 (()=>{
- const disc=$("#wheelDisc"),button=$("#spinWheel"),message=$("#wheelMessage"),cooldown=$("#wheelCooldown");
+ const disc=$("#wheelDisc"),button=$("#spinWheel"),message=$("#wheelMessage"),cooldown=$("#wheelCooldown"),stage=$(".wheel-stage"),pointer=$(".wheel-pointer");
  if(!disc||!button)return;
- const prizes=[100,200,300,500,1000,50,150,250];
- let rotation=0,spinning=false;
+ const prizes=[100,200,300,500,1000,50,150,250],DUR=5200;
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let rotation=0,spinning=false,readyAt=0,timer=null;
+ const pad=n=>String(n).padStart(2,"0");
+ function paint(){
+   const left=Math.max(0,Math.ceil((readyAt-Date.now())/1000));
+   if(left<=0){clearInterval(timer);timer=null;button.disabled=false;cooldown.textContent="Tvoj bezplatný spin je pripravený. Veľa šťastia!";return}
+   const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;
+   cooldown.innerHTML=`Ďalší bezplatný spin o <b>${pad(h)}:${pad(m)}:${pad(s)}</b>`;
+ }
  async function refresh(){
    if(!loggedIn||spinning)return;
    let sec=0;try{sec=Number(await rpc("wheel_status"))||0}catch(e){}
-   if(sec>0){button.disabled=true;const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);
-     cooldown.textContent=`Ďalší bezplatný spin bude dostupný o ${h} h ${m} min.`}
-   else{button.disabled=false;cooldown.textContent="Tvoj dnešný bezplatný spin je pripravený. Veľa šťastia!"}
+   clearInterval(timer);timer=null;
+   if(sec>0){button.disabled=true;readyAt=Date.now()+sec*1000;paint();timer=setInterval(()=>{paint();if(!timer)refresh()},1000)}
+   else{button.disabled=false;cooldown.textContent="Tvoj bezplatný spin je pripravený. Veľa šťastia!"}
  }
  window.refreshWheel=refresh;
+ function ticks(){
+   if(reduce)return;const N=30;
+   for(let i=1;i<=N;i++)setTimeout(()=>{pointer.classList.remove("tick");void pointer.offsetWidth;pointer.classList.add("tick");snd([[700+(i%2)*120,.02,"square"]])},DUR*(1-Math.pow(1-i/N,.55)));
+ }
  button.addEventListener("click",async()=>{
    if(spinning||!loggedIn)return;
-   spinning=true;button.disabled=true;message.textContent="Koleso sa točí…";
+   spinning=true;button.disabled=true;message.textContent="Koleso sa točí…";stage.classList.remove("won");
    let r;try{r=await rpc("claim_wheel")}catch(e){message.textContent=e.message||"Chyba servera";spinning=false;refresh();return}
    const prize=Number(r.prize),index=Math.max(0,prizes.indexOf(prize)),segment=360/prizes.length;
-   rotation+=360*6+(360-(index*segment+segment/2));
-   disc.style.transform=`rotate(${rotation}deg)`;
-   await sleep(5400);
+   const target=360-(index*segment+segment/2);                      // uhol, v ktorom je výhra pod šípkou
+   const cur=((rotation%360)+360)%360;
+   rotation+=360*6+((target-cur+360)%360);                          // vždy skončí presne na výhre
+   stage.classList.add("spin");disc.style.transform=`rotate(${rotation}deg)`;ticks();
+   await sleep(DUR+200);
+   stage.classList.remove("spin");stage.classList.add("won");
    applyState(r);
    message.textContent=`🎉 Gratulujeme! Vyhral/a si ${prize.toLocaleString("sk-SK")} virtuálnych kreditov!`;
+   snd(prize>=500?[[523,.12],[659,.12],[784,.12],[1047,.3]]:[[660,.08],[880,.15]]);
    if(prize>=500)confetti();
    spinning=false;refresh();
  });
- setInterval(refresh,60000);
+ setInterval(refresh,300000);
 })();
 
 </script>
