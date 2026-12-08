@@ -233,6 +233,18 @@ button.on,.big{background:linear-gradient(120deg,#f7e7b0,#d6ad53 52%,#a97925);co
 #adminSearch{width:100%;margin:12px 0;padding:13px 14px;border:1px solid #4d4129;border-radius:10px;background:#090908;color:#f8f2e5;font:14px system-ui}
 .admin-player{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 10px;border-bottom:1px solid #ffffff18}
 .admin-player:last-child{border-bottom:0}.admin-player small{display:block;color:#a9a28c;margin-top:4px;font:12px system-ui}
+
+/* Admin – úprava zostatku */
+.adm-modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;background:rgba(2,10,6,.82);backdrop-filter:blur(6px)}
+.adm-modal.open{display:grid}
+.adm-modal-card{width:min(420px,100%);padding:26px;border:1px solid rgba(245,196,81,.4);border-radius:20px;background:#0c2417;box-shadow:0 20px 70px #000a;text-align:left}
+.adm-modal-card h3{color:#f0d48a;font-size:20px;margin-bottom:4px}
+.adm-modal-card p{color:var(--mu);font:13px system-ui}
+.adm-modal-card textarea{display:block;width:100%;margin-top:6px;padding:12px;border-radius:9px;border:1px solid #4d4129;background:#090908;color:#f8f2e5;font:14px system-ui;resize:vertical}
+.adm-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.adm-quick button{padding:6px 10px;font-size:12px}
+.adm-modal-actions{display:flex;gap:8px;margin-top:14px}.adm-modal-actions button{flex:1}
+.adm-modal-msg{min-height:20px;margin-top:10px;font:13px system-ui;color:#ff9999}.adm-modal-msg.ok{color:#6ef0a0}
 .admin-status{font:12px system-ui;white-space:nowrap}.admin-status.online{color:#65d99a}.admin-status.offline{color:#aaa18c}
 @media(max-width:520px){.admin-stats{grid-template-columns:1fr}.admin-stat{padding:12px}.admin-stat strong{font-size:23px}}
 
@@ -732,6 +744,16 @@ body.bw-shake{animation:bwShake .5s}
 <p class="pay">Vytvor promo kód s bonusovými virtuálnymi kreditmi. Kód môže každý účet použiť iba raz.</p>
 <div class="promo-grid"><div class="promo-card"><label>Kód<input id="adminPromoCode" maxlength="24" placeholder="NAPR. VIANOCE2026"></label><label>Bonusové kredity<input id="adminPromoCredits" type="number" min="1" max="1000000" value="500"></label><label>Maximálny počet použití<input id="adminPromoMax" type="number" min="1" max="100000" value="100"></label><label>Platnosť do (nepovinné)<input id="adminPromoExpiry" type="datetime-local"></label><button class="big" id="createPromoBtn" type="button">Vytvoriť promo kód</button><div class="promo-message" id="adminPromoMsg"></div></div>
 <div class="promo-card"><h3>📢 Oznámenie hráčom</h3><label>Nadpis<input id="adminNoticeTitle" maxlength="80" placeholder="Novinka v CasinoLes"></label><label>Správa<textarea id="adminNoticeBody" rows="4" maxlength="1000" placeholder="Napíš oznámenie pre všetkých hráčov…"></textarea></label><button class="big" id="sendNoticeBtn" type="button">Odoslať oznámenie</button><div class="promo-message" id="adminNoticeMsg"></div></div></div>
+<div class="adm-modal" id="admBalModal" role="dialog" aria-modal="true" aria-labelledby="admBalTitle">
+<div class="adm-modal-card">
+<h3 id="admBalTitle">Úprava zostatku</h3>
+<p id="admBalWho">—</p>
+<label>Zmena kreditov (kladné = pripísať, záporné = odpísať)<input id="admBalDelta" type="number" step="1" min="-1000000" max="1000000" placeholder="napr. 500 alebo -200"></label>
+<div class="adm-quick" id="admBalQuick"><button type="button" data-d="100">+100</button><button type="button" data-d="500">+500</button><button type="button" data-d="1000">+1 000</button><button type="button" data-d="-100">−100</button><button type="button" data-d="-500">−500</button></div>
+<label>Dôvod (povinný, uloží sa do záznamu)<textarea id="admBalReason" rows="2" maxlength="200" placeholder="napr. Kompenzácia za chybu v automate"></textarea></label>
+<div class="adm-modal-actions"><button type="button" id="admBalCancel">Zrušiť</button><button type="button" class="big" id="admBalSave" style="padding:12px 18px">Potvrdiť</button></div>
+<div class="adm-modal-msg" id="admBalMsg" role="alert"></div>
+</div></div>
 </div></section>
 <div class="wrap" id="app" style="visibility:hidden">
 <header><h1><img class="app-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.replaceWith('CasinoLes')"><small>Hra len o virtuálne kredity</small></h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="account"><span class="av" id="hdrAv" data-av="" data-name=""></span>Účet: <b id="accountName">—</b></div><button id="logoutBtn">Odhlásiť</button><button id="mute" title="Zvuk">🔊</button><div class="bal" id="bal">0</div></div></header>
@@ -1101,7 +1123,8 @@ function renderAdminPlayers(){
     const isAdmin=x.role==="admin";
     const status=x.banned?'<span class="admin-status offline">⛔ ZABLOKOVANÝ</span>':`<span class="admin-status ${online?"online":"offline"}">${online?"● ONLINE":"● OFFLINE"}</span>`;
     const btn=isAdmin?"":`<button type="button" data-ban="${escapeHtml(x.id)}" data-state="${x.banned?"0":"1"}" data-name="${escapeHtml(x.username||"")}" style="margin-left:10px;padding:6px 12px">${x.banned?"Odblokovať":"Zablokovať"}</button>`;
-    return `<div class="admin-player"><div><b>${escapeHtml(x.username||"Neznámy hráč")}</b><small>Zostatok: ${Number(x.balance||0).toLocaleString("sk-SK")} ◆ · Posledná aktivita: ${escapeHtml(when)}</small></div><div style="display:flex;align-items:center">${status}${btn}</div></div>`;
+    const balBtn=isAdmin?"":`<button type="button" data-bal="${escapeHtml(x.id)}" data-name="${escapeHtml(x.username||"")}" data-balance="${Number(x.balance||0)}" style="margin-left:10px;padding:6px 12px" title="Upraviť zostatok">◆ Kredity</button>`;
+    return `<div class="admin-player"><div><b>${escapeHtml(x.username||"Neznámy hráč")}</b><small>Zostatok: ${Number(x.balance||0).toLocaleString("sk-SK")} ◆ · Posledná aktivita: ${escapeHtml(when)}</small></div><div style="display:flex;align-items:center">${status}${balBtn}${btn}</div></div>`;
   }).join(""):(q?"Nenašiel sa žiadny hráč.":"Zatiaľ tu nie sú žiadne účty.");
 }
 $("#onlineList").addEventListener("click",async e=>{
@@ -1128,6 +1151,38 @@ async function loadAdmin(){
 }
 $("#refreshAdmin").onclick=loadAdmin;
 $("#adminSearch").addEventListener("input",renderAdminPlayers);
+
+/* Admin: úprava zostatku hráča (overenie práv a zápis robí server – admin_adjust_balance) */
+(function(){
+  const modal=$("#admBalModal"),delta=$("#admBalDelta"),reason=$("#admBalReason"),msg=$("#admBalMsg"),save=$("#admBalSave");
+  let target=null;
+  const close=()=>{modal.classList.remove("open");target=null};
+  const say=(t,ok)=>{msg.textContent=t||"";msg.classList.toggle("ok",!!ok)};
+  $("#onlineList").addEventListener("click",e=>{
+    const b=e.target.closest("[data-bal]");if(!b)return;
+    target={id:b.dataset.bal,name:b.dataset.name,balance:Number(b.dataset.balance)};
+    $("#admBalWho").textContent=target.name+" · aktuálny zostatok: "+target.balance.toLocaleString("sk-SK")+" ◆";
+    delta.value="";reason.value="";say("");save.disabled=false;modal.classList.add("open");delta.focus();
+  });
+  $("#admBalQuick").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b){delta.value=Number(delta.value||0)+Number(b.dataset.d)}});
+  $("#admBalCancel").onclick=close;
+  modal.addEventListener("click",e=>{if(e.target===modal)close()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))close()});
+  save.onclick=async()=>{
+    if(!target)return;
+    const d=Math.trunc(Number(delta.value)),why=reason.value.trim();
+    if(!d||!Number.isFinite(d)){say("Zadaj nenulovú zmenu kreditov.");return}
+    if(Math.abs(d)>1000000){say("Maximálna zmena naraz je 1 000 000.");return}
+    if(why.length<3){say("Napíš dôvod zmeny.");return}
+    if(!confirm((d>0?"Pripísať ":"Odpísať ")+Math.abs(d).toLocaleString("sk-SK")+" ◆ hráčovi "+target.name+"?"))return;
+    save.disabled=true;say("Ukladám…",true);
+    try{
+      const r=await rpc("admin_adjust_balance",{p_user:target.id,p_delta:d,p_reason:why});
+      say("Hotovo. Nový zostatok: "+Number(r.balance).toLocaleString("sk-SK")+" ◆",true);
+      await loadAdmin();setTimeout(close,900);
+    }catch(err){say(err.message||"Zostatok sa nepodarilo upraviť.");save.disabled=false}
+  };
+})();
 
 const leaderboardAv=(p,size)=>`<span class="av" style="--s:${size}px" data-av="${escapeHtml(p.id||p.user_id||"")}" data-name="${escapeHtml(p.username||"")}"${p.xp!=null?` data-level="${lvlOfXp(p.xp)}"`:""}></span>`;
 function leaderboardLevel(xp){
