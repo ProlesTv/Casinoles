@@ -604,6 +604,33 @@ body.bw-shake{animation:bwShake .5s}
 #app.wrap{max-width:1360px;margin:0 80px;padding:0 32px 48px}
 .shell{grid-template-columns:232px minmax(0,1fr);justify-content:center;gap:24px}
 }
+/* ===== Denné misie (pravý panel) ===== */
+#app .missions{align-self:start;display:grid;gap:12px;min-width:0;padding:16px;border-radius:20px;background:#0F2A1E;border:1px solid rgba(233,198,107,.18);font:12px Inter,system-ui,sans-serif;color:#a99f8b}
+.ms-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ms-eyebrow{color:#8f9a8a;font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+.missions h2{font:700 17px Inter,system-ui,sans-serif;color:#f3d98d}
+.ms-count{padding:4px 10px;border-radius:99px;background:#0003;border:1px solid rgba(233,198,107,.25);color:#f3d98d;font:700 12px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.ms-list{display:grid;gap:10px}
+.ms-item{display:grid;gap:8px;padding:12px;border-radius:14px;background:#0003;border:1px solid #ffffff12}
+.ms-item.done{border-color:rgba(110,240,160,.45)}
+.ms-row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ms-title{color:#f6f1e4;font:600 13px Inter,system-ui,sans-serif}
+.ms-reward{color:#f3d98d;font:700 12px Inter,system-ui,sans-serif;white-space:nowrap}
+.ms-bar{height:7px;border-radius:99px;background:#0006;overflow:hidden}
+.ms-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8860b,#f5c451);transition:width .4s}
+.ms-item.done .ms-bar i{background:#6ef0a0}
+.ms-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.ms-claim{padding:6px 12px;font-size:12px;border-radius:9px}
+.ms-claim:not(:disabled){background:var(--gold);color:#2a1d00;border:0}
+.ms-ok{color:#6ef0a0;font-weight:700}
+.ms-foot,.ms-note{color:#8f9a8a;font:11px Inter,system-ui,sans-serif}
+@media(max-width:900px){#app .missions{order:4}}
+@media(min-width:901px){#app .missions{grid-column:2;grid-row:2}}
+@media(min-width:1360px){
+#app.wrap{max-width:1560px;margin:0 auto}
+.shell{grid-template-columns:232px minmax(0,1fr) 270px}
+#app .missions{grid-column:3;grid-row:1;position:sticky;top:88px}
+}
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
 <img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
@@ -657,7 +684,7 @@ body.bw-shake{animation:bwShake .5s}
 <div class="wrap" id="app" style="visibility:hidden">
 <header><h1><img class="app-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.replaceWith('CasinoLes')"><small>Hra len o virtuálne kredity</small></h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="account"><span class="av" id="hdrAv" data-av="" data-name=""></span>Účet: <b id="accountName">—</b></div><button id="logoutBtn">Odhlásiť</button><button id="mute" title="Zvuk">🔊</button><div class="bal" id="bal">0</div></div></header>
 <div class="winfeed" id="winFeed" aria-live="polite"><span class="wf-title">🔥 Live výhry</span><div class="wf-list" id="winFeedList"><span class="wf-empty">Čakáme na prvú veľkú výhru…</span></div></div>
-<div class="shell"><aside class="side"><nav class="tabs" aria-label="Hlavná navigácia"><div class="nav-label">Hry</div><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="mines">💣 Mines</button><button data-t="plinko">🔻 Plinko</button><div class="nav-label">Môj účet</div><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="ranks">🎖️ Ranky</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><div class="nav-label">Informácie</div><button data-t="rules">📖 Pravidlá</button><button data-t="faq">❓ Časté otázky</button><div class="nav-label">Event a komunita</div><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></nav><div class="stats" id="st"></div></aside><div class="stage">
+<div class="shell"><aside class="side"><nav class="tabs" aria-label="Hlavná navigácia"><div class="nav-label">Hry</div><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="mines">💣 Mines</button><button data-t="plinko">🔻 Plinko</button><div class="nav-label">Môj účet</div><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="ranks">🎖️ Ranky</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><div class="nav-label">Informácie</div><button data-t="rules">📖 Pravidlá</button><button data-t="faq">❓ Časté otázky</button><div class="nav-label">Event a komunita</div><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></nav><div class="stats" id="st"></div></aside><aside class="missions" id="missions" aria-labelledby="msTitle"><div class="ms-head"><div><div class="ms-eyebrow">Každý deň nové</div><h2 id="msTitle">🎯 Denné misie</h2></div><div class="ms-count" id="msCount">–</div></div><div class="ms-list" id="msList"><p class="ms-note">Načítavam…</p></div><div class="ms-foot" id="msFoot"></div></aside><div class="stage">
 <section id="eventHero">
   <div class="eyebrow">CasinoLes presents · December 2026</div>
   <h2>Vianočné kúzlo je tu!</h2>
@@ -957,7 +984,7 @@ async function getProfile(){
 const rpc=async(fn,args)=>{const {data,error}=await db.rpc(fn,args);if(error)throw error;return data};
 const save=async()=>{}; // zostatok už ukladá iba server
 function applyState(r){if(!r)return;S=Number(r.balance);if(r.stats)ST={...ST,...r.stats};
- $("#bal").textContent=S.toLocaleString("sk-SK")+" ◆";$("#reset").classList.toggle("hide",S>=10);stats();renderProfile()}
+ $("#bal").textContent=S.toLocaleString("sk-SK")+" ◆";$("#reset").classList.toggle("hide",S>=10);stats();renderProfile();window.renderMissions&&renderMissions()}
 function showSpent(){$("#bal").textContent=(S-bet).toLocaleString("sk-SK")+" ◆";snd([[300,.05,"square"]])}
 function fx(win){if(win>bet){const b=$("#bal");snd(win>=bet*10?[[523,.12],[659,.12],[784,.12],[1047,.3]]:[[660,.08],[880,.15]]);if(win>=bet*10)confetti();b.classList.remove("up");void b.offsetWidth;b.classList.add("up")}}
 async function reloadAccount(){const r=await getProfile();if(r)applyState(r.profile)}
@@ -975,7 +1002,7 @@ async function showApp(user,data){
   AV.uid=data.id||null;loggedIn=true;$("#authScreen").style.display="none";$("#adminScreen").style.display="none";$("#adminPanel").style.display="none";$("#app").style.visibility="visible";
   $("#accountName").textContent=user;S=Number(data.balance??1000);ST={hry:0,vyhry:0,naj:0,xp:0,...(data.stats||{})};
   if(data.banned){await db.auth.signOut();showAuth();$("#authError").textContent="Tvoj účet bol zablokovaný vedením.";return;}
-  await touchOnline();applyState({balance:S});renderProfile();window.refreshWheel&&refreshWheel();
+  await touchOnline();applyState({balance:S});renderProfile();window.refreshWheel&&refreshWheel();window.loadMissions&&loadMissions();
 }
 async function auth(action){const btn=$("#loginBtn");btn.disabled=true;btn.classList.add("is-loading");try{await authCore(action)}finally{btn.disabled=false;btn.classList.remove("is-loading")}}
 async function authCore(action){
@@ -1890,6 +1917,59 @@ setInterval(()=>{
       snd([[523,.12],[659,.12],[784,.12],[1047,.3]]);renderRanks();
     }catch(err){b.disabled=false;alert(nice(err))}
   });
+})();
+</script>
+<script>
+/* Denné misie: postup sa počíta zo štatistík hráča (ST.hry / ST.vyhry) od začiatku dňa,
+   definície, základ a vyzdvihnutie odmeny riadi server (get_daily_missions / claim_daily_mission). */
+(function(){
+  const list=document.getElementById("msList"),count=document.getElementById("msCount"),foot=document.getElementById("msFoot");
+  let M=null,resetAt=0,timer=null,busy=false;
+  const nf=n=>Number(n).toLocaleString("sk-SK"),pad=n=>String(n).padStart(2,"0");
+  const prog=m=>Math.max(0,Number(ST[m.metric]||0)-Number(M.base[m.metric]||0));
+  function note(t){list.textContent="";const p=document.createElement("p");p.className="ms-note";p.textContent=t;list.append(p);count.textContent="–";foot.textContent=""}
+  function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function render(){
+    if(!M)return;
+    list.textContent="";let done=0;
+    M.missions.forEach(m=>{
+      const p=Math.min(prog(m),m.target),ok=p>=m.target,got=M.claimed.has(m.id);if(got)done++;
+      const it=el("div","ms-item"+(ok?" done":""));
+      const r1=el("div","ms-row");r1.append(el("span","ms-title",m.title),el("span","ms-reward","+"+nf(m.reward)+" ◆"));
+      const bar=el("div","ms-bar");bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax",m.target);bar.setAttribute("aria-valuenow",p);bar.setAttribute("aria-label",m.title);
+      const fill=document.createElement("i");fill.style.width=(100*p/m.target)+"%";bar.append(fill);
+      const r2=el("div","ms-meta");r2.append(el("span","",p+" / "+m.target));
+      if(got)r2.append(el("span","ms-ok","✓ Vyzdvihnuté"));
+      else{const b=el("button","ms-claim",ok?"Vyzdvihnúť":"Rozohraté");b.type="button";b.disabled=!ok||busy;b.onclick=()=>claim(m.id);r2.append(b)}
+      it.append(r1,bar,r2);list.append(it);
+    });
+    count.textContent=done+"/"+M.missions.length;tick();
+  }
+  function tick(){
+    const left=Math.max(0,Math.round((resetAt-Date.now())/1000));
+    foot.textContent="Reset o "+pad(Math.floor(left/3600))+":"+pad(Math.floor(left%3600/60))+":"+pad(left%60);
+    if(left<=0&&M){M=null;load()}
+  }
+  async function load(){
+    if(!loggedIn)return;
+    clearInterval(timer);timer=null;M=null;note("Načítavam…");
+    try{
+      const r=await rpc("get_daily_missions");
+      M={missions:r.missions||[],base:r.base||{},claimed:new Set(r.claimed||[])};
+      resetAt=Date.now()+Number(r.resets_in||0)*1000;
+      render();timer=setInterval(tick,1000);
+    }catch(e){note("Denné misie zatiaľ nie sú na serveri nastavené.");console.warn("Misie:",e.message||e)}
+  }
+  async function claim(id){
+    if(busy||!M)return;busy=true;render();
+    try{
+      const r=await rpc("claim_daily_mission",{p_id:id});
+      M.claimed=new Set(r.claimed||[...M.claimed,id]);applyState(r);
+      try{snd([[660,.08],[880,.15]])}catch(e){}
+    }catch(e){foot.textContent=e.message||"Chyba servera"}
+    busy=false;render();
+  }
+  window.loadMissions=load;window.renderMissions=render;
 })();
 </script>
 </body></html>
