@@ -601,7 +601,7 @@ body.bw-shake{animation:bwShake .5s}
 
 /* ===== Rozloženie: vycentrované (desktop) ===== */
 @media(min-width:901px){
-#app.wrap{max-width:1360px;margin:0 80px;padding:0 32px 48px}
+#app.wrap{max-width:1360px;margin:0 40px;padding:0 32px 48px}
 .shell{grid-template-columns:232px minmax(0,1fr);justify-content:center;gap:24px}
 }
 /* ===== Denné misie (pravý panel) ===== */
@@ -630,6 +630,58 @@ body.bw-shake{animation:bwShake .5s}
 #app.wrap{max-width:1560px;margin:0 auto}
 .shell{grid-template-columns:232px minmax(0,1fr) 270px}
 #app .missions{grid-column:3;grid-row:1;position:sticky;top:88px}
+}
+/* ===== Animácie minihier ===== */
+@media(prefers-reduced-motion:no-preference){
+.big:active:not(:disabled){transform:scale(.95)}
+.table.winflash{animation:tblWin 1.1s ease-out}
+.table.loseshake{animation:tblShake .45s}
+@keyframes tblWin{0%{box-shadow:0 0 0 0 rgba(245,196,81,.7)}100%{box-shadow:0 0 0 24px rgba(245,196,81,0)}}
+@keyframes tblShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.hist span{animation:histPop .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes histPop{from{transform:scale(0) rotate(-90deg);opacity:0}}
+/* automat */
+.reel{position:relative;overflow:hidden}
+.reel.spin{animation:reelRoll .13s linear infinite}
+@keyframes reelRoll{0%,100%{transform:translateY(-16%);filter:blur(3px)}50%{transform:translateY(16%);filter:blur(4px)}}
+.reel.land{animation:reelLand .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes reelLand{0%{transform:translateY(-26%) scale(.9)}60%{transform:translateY(7%)}100%{transform:none}}
+.reels.win .reel{animation:reelWin .6s ease-in-out 4;box-shadow:inset 0 8px 18px rgba(0,0,0,.2),0 0 0 4px #f5c451,0 0 38px 8px rgba(245,196,81,.8)}
+@keyframes reelWin{50%{transform:scale(1.09) rotate(-2deg)}}
+/* ruleta */
+#rn{position:relative;margin:30px auto 36px}
+#rn::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:repeating-conic-gradient(#b3122a 0 10deg,#15151b 0 20deg);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 13px),#000 calc(100% - 12px));mask:radial-gradient(closest-side,transparent calc(100% - 13px),#000 calc(100% - 12px));box-shadow:0 0 0 2px #f5c451}
+#rn::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bbb);opacity:0;transform:rotate(0) translateY(-75px)}
+#roul.spinning #rn::before{animation:ringSpin 1.4s linear infinite}
+#roul.spinning #rn::after{opacity:1;animation:ballOrbit .85s linear infinite}
+#roul.settle #rn::before{animation:ringSettle 1.3s cubic-bezier(.1,.6,.2,1) forwards}
+#roul.settle #rn::after{opacity:1;animation:ballDrop 1.3s cubic-bezier(.2,.7,.2,1) forwards}
+#roul.landed #rn{animation:numLand .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+@keyframes ringSettle{to{transform:rotate(110deg)}}
+@keyframes ballOrbit{to{transform:rotate(-360deg) translateY(-75px)}}
+@keyframes ballDrop{from{transform:rotate(-40deg) translateY(-75px)}60%{transform:rotate(-120deg) translateY(-70px)}to{transform:rotate(-150deg) translateY(-79px)}}
+@keyframes numLand{0%{transform:scale(.8)}60%{transform:scale(1.14);box-shadow:0 0 60px 6px var(--g)}100%{transform:none}}
+/* blackjack */
+.hand{perspective:700px}
+.c{animation:cardDeal .5s cubic-bezier(.2,.8,.2,1) both}
+.c.noanim{animation:none}
+.c.flip{animation:cardFlip .55s ease both}
+@keyframes cardDeal{from{opacity:0;transform:translate(160px,-170px) rotate(28deg) scale(.55)}}
+@keyframes cardFlip{0%{transform:rotateY(90deg) scale(1.1)}100%{transform:none}}
+#bj .msg.win~.hand .c,#bj .hand .c{transition:box-shadow .3s}
+/* kocky */
+.die{filter:drop-shadow(0 10px 8px #0008)}
+.die.shake{animation:dieTumble .5s linear infinite}
+.die.land{animation:dieLand .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes dieTumble{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-38px) rotate(120deg) scale(1.1)}50%{transform:translateY(0) rotate(240deg)}75%{transform:translateY(-20px) rotate(300deg)}100%{transform:translateY(0) rotate(360deg)}}
+@keyframes dieLand{0%{transform:translateY(-46px) rotate(-25deg)}45%{transform:translateY(0) scaleY(.82) scaleX(1.12)}70%{transform:translateY(-12px)}100%{transform:none}}
+/* mines */
+#minesGrid button.gem{animation:tileFlip .5s cubic-bezier(.3,1.4,.5,1) both}
+#minesGrid button.bomb{animation:tileBoom .6s cubic-bezier(.3,1.5,.5,1) both}
+#minesGrid.shake{animation:tblShake .55s}
+@keyframes tileFlip{0%{transform:rotateY(180deg) scale(.7);box-shadow:0 0 0 0 rgba(110,240,160,.8)}100%{transform:none;box-shadow:0 0 0 14px rgba(110,240,160,0)}}
+@keyframes tileBoom{0%{transform:scale(.6);background:#fff}45%{transform:scale(1.3);box-shadow:0 0 30px 10px rgba(255,90,60,.9)}100%{transform:none;box-shadow:0 0 0 0 transparent}}
 }
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
@@ -1970,6 +2022,55 @@ setInterval(()=>{
     busy=false;render();
   }
   window.loadMissions=load;window.renderMissions=render;
+})();
+</script>
+<script>
+/* Animácie minihier – len vizuálna vrstva, herná logika a výsledky ostávajú na serveri */
+(function(){
+  const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+  const tmp=(el,c,ms)=>{if(!el)return;el.classList.add(c);setTimeout(()=>el.classList.remove(c),ms)};
+  const obs=(el,fn,o)=>{if(el)new MutationObserver(fn).observe(el,o)};
+  function burst(el,n,sy){
+    if(RM||!el)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    for(let i=0;i<n;i++){
+      const p=document.createElement("span"),a=Math.random()*6.283,d=60+Math.random()*120,dx=Math.cos(a)*d,dy=Math.sin(a)*d-60;
+      p.textContent=sy[i%sy.length];p.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;z-index:50;pointer-events:none;color:#f5c451;font-size:"+(14+Math.random()*14)+"px";document.body.append(p);
+      p.animate([{transform:"translate(-50%,-50%) scale(.4)",opacity:1},
+        {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(1.1) rotate("+Math.random()*360+"deg)",opacity:1,offset:.55},
+        {transform:"translate(calc(-50% + "+dx*1.1+"px),calc(-50% + "+(dy+140)+"px)) scale(.6)",opacity:0}],
+        {duration:900+Math.random()*500,easing:"cubic-bezier(.2,.7,.2,1)"}).onfinish=()=>p.remove();
+    }
+  }
+  /* výhra / prehra: častice + záblesk stola */
+  ["#m1","#m2","#m3","#m4","#m5","#minesMsg"].forEach(id=>{const m=$(id);obs(m,()=>{
+    const t=m.closest(".table");
+    if(m.classList.contains("win")){burst(m,16,["◆","✦","🪙"]);tmp(t,"winflash",1100);if(id=="#m1")tmp($(".reels"),"win",2500)}
+    else if(m.classList.contains("lose"))tmp(t,"loseshake",450);
+  },{attributes:true,attributeFilter:["class"]})});
+  /* automat: dobrzdenie valcov + kostky: dopad */
+  const landFx=(el,from,cls,ms)=>obs(el,rec=>rec.forEach(x=>{if(x.oldValue&&x.oldValue.includes(from)&&!el.classList.contains(from))tmp(el,cls,ms)}),{attributes:true,attributeFilter:["class"],attributeOldValue:true});
+  $$(".reel").forEach(r=>landFx(r,"spin","land",550));
+  $$(".die").forEach(d=>landFx(d,"shake","land",600));
+  /* ruleta: točiace sa koleso + guľôčka */
+  obs($("#rspin"),()=>{
+    const t=$("#roul");if(!t)return;
+    if($("#rspin").disabled){t.classList.remove("landed","settle");t.classList.add("spinning")}
+    else if(t.classList.contains("spinning")){t.classList.remove("spinning");tmp(t,"settle",1300);tmp(t,"landed",900)}
+  },{attributes:true,attributeFilter:["disabled"]});
+  /* blackjack: nové karty lietajú z balíčka, skrytá karta krupiéra sa otočí */
+  const bj={ph:{n:0,h:false},dh:{n:0,h:false}};
+  ["ph","dh"].forEach(id=>{const c=document.getElementById(id);obs(c,()=>{
+    const k=[...c.children],p=bj[id];if(k.length<p.n)p.n=0;
+    k.forEach((e,i)=>{if(i<p.n)e.classList.add("noanim")});
+    if(id=="dh"&&p.h&&k[1]&&!k[1].classList.contains("h")){k[1].classList.remove("noanim");k[1].classList.add("flip")}
+    p.n=k.length;p.h=!!(k[1]&&k[1].classList.contains("h"));
+  },{childList:true})});
+  /* mines: otočenie políčka, výbuchy, otras poľa */
+  const g=$("#minesGrid");
+  obs(g,recs=>{let k=0;recs.forEach(r=>{const b=r.target;if(!b.classList||b.dataset.fx)return;
+    if(b.classList.contains("bomb")){b.dataset.fx=1;const hit=b.textContent=="💥";b.style.animationDelay=(hit?0:150+k++*80)+"ms";if(hit){tmp(g,"shake",600);burst(b,14,["💥","🔥","✦"])}}
+    else if(b.classList.contains("gem")){b.dataset.fx=1;burst(b,6,["✦","💎"])}})},
+    {attributes:true,attributeFilter:["class"],subtree:true});
 })();
 </script>
 </body></html>
