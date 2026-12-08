@@ -598,6 +598,14 @@ body.bw-shake{animation:bwShake .5s}
 .rank-row span{color:var(--mu);text-align:left}.rank-row b{color:var(--tx)}
 .rank-act{width:100%;margin-top:auto;padding-top:10px;font:600 12px system-ui,sans-serif}.rank-act.dim{color:var(--mu)}.rank-act.ok{color:#8fda9d}
 .rank-claim{width:100%;margin-top:auto;padding:10px 12px;font-size:14px}
+
+/* ===== Rozloženie: všetko úplne vľavo (desktop) ===== */
+@media(min-width:901px){
+#app.wrap{max-width:none;margin:0;padding:0 24px 48px 0}
+#app header{margin:12px 0 20px 0;padding-left:20px;border-left:0;border-radius:0 20px 20px 0}
+.shell{grid-template-columns:232px minmax(0,1000px);justify-content:start;gap:24px}
+#app .tabs,#app .stats{border-left:0;border-radius:0 20px 20px 0}
+}
 </style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
 <img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
