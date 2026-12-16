@@ -1042,6 +1042,26 @@ body.bw-shake{animation:bwShake .5s}
 .s5 svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.col.spin span{animation:none}}
 </style>
+<style>
+.col{position:relative;transition:box-shadow .3s}
+.col .strip{position:absolute;left:0;right:0;top:0;z-index:1;background:linear-gradient(#d9d2bd,#fff,#d9d2bd);will-change:transform}
+.col .strip span{animation:none}
+.col.tease{box-shadow:0 0 0 4px #ff4fd8,0 0 28px 8px #ff4fd8;animation:tease .3s infinite alternate;z-index:2}
+@keyframes tease{to{box-shadow:0 0 0 4px #ffd45c,0 0 40px 12px #ffd45c}}
+.col span.hit{animation:hit .7s ease-in-out infinite}
+@keyframes hit{50%{transform:scale(1.18) rotate(-7deg);filter:drop-shadow(0 0 8px #ff8a00)}}
+.s5.dim span:not(.hit){opacity:.35}
+.s5 polyline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease-out forwards;filter:drop-shadow(0 0 5px #fff)}
+@keyframes draw{to{stroke-dashoffset:0}}
+#app .reels.s5.free{border-color:#ff7be0;animation:freeGlow 1s ease-in-out infinite alternate}
+@keyframes freeGlow{to{box-shadow:0 0 36px 10px #c23bd0aa}}
+#app .reels.s5.boom{animation:boom .5s}
+@keyframes boom{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.winpop{position:absolute;left:50%;top:50%;z-index:3;translate:-50% -50%;padding:8px 26px;border-radius:99px;background:#1a0f00e6;border:3px solid #ffd45c;color:#ffe08a;font:900 clamp(24px,7vw,44px) system-ui;white-space:nowrap;animation:pop .45s cubic-bezier(.3,1.8,.5,1);pointer-events:none}
+@keyframes pop{from{scale:0}}
+.coin{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;font-size:28px}
+@media(prefers-reduced-motion:reduce){.col span.hit,.col.tease,#app .reels.s5.free,#app .reels.s5.boom{animation:none}}
+</style>
 <div class="table" id="slots"><div class="fsbar hide" id="fsBar">🎁 FREE SPINY: <b id="fsLeft">0</b> · výhry ×2 · bonus výhra <b id="fsWon">0</b> ◆</div><div class="reels s5"><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><svg id="lines" viewBox="0 0 500 300" preserveAspectRatio="none"></svg></div>
 <div class="row"><button class="big" id="spin">TOČIŤ</button><button id="autoBtn" type="button">AUTO ×10</button><button id="turboBtn" type="button">⚡ Turbo</button></div><div class="msg" id="m1"></div>
 <div class="pay">10 línií zľava doprava. Násobky stávky na líniu (stávka ÷ 10) za 3/4/5 symbolov:<br>🍒 3.8/11.5/38.3 · 🍋 4.6/15.3/53.7 · 🔔 6.1/23.0/76.7 · ⭐ 9.2/38.3/153.4 · 💎 15.3/76.7/306.8 · 7️⃣ 30.7/153.4/766.9 · 🃏 38.3/191.7/1533.8<br>🃏 WILD nahrádza symboly okrem 🎁 · 3 a viac 🎁 = 10 free spinov s výhrami ×2</div></div>
@@ -1592,26 +1612,55 @@ function fsUI(){const o=FS.left>0;$("#fsBar").classList.toggle("hide",!o);$("#fs
 async function refreshFS(){if(!loggedIn||running)return;try{const s=await rpc("slots5_state");FS.left=Number(s.free_left||0);FS.won=Number(s.won||0);fsUI();if(FS.left)msg("#m1","🎁 Máš "+FS.left+" free spinov – stlač FREE SPIN",1)}catch(e){}}
 const slotRpc=()=>rpc("play_slots_5x3",{p_bet:bet});
 const LINES=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]];
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let cycle,counter;
+function clearWin(){clearInterval(cycle);cancelAnimationFrame(counter);$("#lines").innerHTML="";$(".s5").classList.remove("dim","boom");$$(".winpop").forEach(e=>e.remove());$$(".col span").forEach(s=>s.classList.remove("hit"))}
+async function roll(c,final,ms,n){
+ const spans=[...c.children],put=()=>spans.forEach((s,i)=>s.textContent=final[i]);
+ if(calm){await sleep(ms/3);put();return}
+ const size=c.clientHeight/3,old=spans.map(s=>s.textContent),strip=document.createElement("div");strip.className="strip";
+ const all=[...final,...Array.from({length:n},()=>SY[R(SY.length)]),...old];
+ strip.innerHTML=all.map(v=>`<span style="height:${size}px">${v}</span>`).join("");c.append(strip);
+ const from=-(all.length-3)*size;
+ await strip.animate([{transform:`translateY(${from}px)`,filter:"blur(0)"},{filter:"blur(3px)",offset:.3},{transform:`translateY(${size*.28}px)`,filter:"blur(0)",offset:.9},{transform:"translateY(0)"}],{duration:ms,easing:"cubic-bezier(.3,.1,.25,1)",fill:"forwards"}).finished;
+ put();strip.remove()}
+function coins(n){if(calm)return;const box=$(".s5").getBoundingClientRect();
+ for(let i=0;i<n;i++){const e=document.createElement("i");e.className="coin";e.textContent=["🪙","✨","◆"][i%3];e.style.color="#ffd45c";document.body.append(e);
+  const x=box.left+box.width/2,y=box.top+box.height/2,dx=(Math.random()-.5)*innerWidth*.9,up=80+Math.random()*220;
+  e.animate([{transform:`translate(${x}px,${y}px) scale(.4)`},{transform:`translate(${x+dx/2}px,${y-up}px) scale(1.3) rotate(200deg)`,offset:.4},{transform:`translate(${x+dx}px,${innerHeight+50}px) rotate(700deg)`}],{duration:1300+Math.random()*900,delay:Math.random()*400,easing:"ease-in",fill:"backwards"}).onfinish=()=>e.remove()}}
+function showWin(r){
+ const cl=[...$$(".col")],lines=r.lines||[];
+ const cells=w=>Array.from({length:w.count},(_,i)=>cl[i].children[LINES[w.line][i]]);
+ const poly=w=>`<polyline pathLength="1" fill="none" stroke="hsl(${w.line*36} 95% 50%)" stroke-width="6" stroke-linejoin="round" points="${LINES[w.line].map((y,x)=>x*100+50+","+(y*100+50)).join(" ")}"/>`;
+ const scat=r.added?[...$$(".col span")].filter(s=>s.textContent===SY[7]):[];
+ const light=list=>{$$(".col span").forEach(s=>s.classList.toggle("hit",list.includes(s)))};
+ if(!r.win&&!r.added)return;
+ $(".s5").classList.add("dim");light([...lines.flatMap(cells),...scat]);$("#lines").innerHTML=lines.map(poly).join("");
+ if(lines.length>1){let i=0;cycle=setInterval(()=>{const w=lines[i++%lines.length];light([...cells(w),...scat]);$("#lines").innerHTML=poly(w)},1400)}
+ if(!r.win)return;
+ const big=r.win>=r.bet*10,pop=document.createElement("div"),t0=performance.now(),dur=big?2200:700;pop.className="winpop";$(".s5").append(pop);
+ const tick=t=>{const q=Math.max(0,Math.min(1,(t-t0)/dur));pop.textContent="+"+Math.round(r.win*q).toLocaleString("sk-SK")+" ◆";if(q<1)counter=requestAnimationFrame(tick)};tick(t0);
+ coins(big?70:r.win>r.bet?24:8);if(big)$(".s5").classList.add("boom")}
 async function spinOnce(){
  if(busy||(!FS.left&&!pay()))return false;
  busy=true;msg("#m1","");$("#spin").disabled=true;
  let r;try{r=await slotRpc()}catch(e){fail("#m1","#spin",e);return false}
  const free=!!r.is_free;if(!free)showSpent();
- const cl=[...$$(".col")],k=turbo?.35:1,put=(c,v)=>[...c.children].forEach((s,i)=>s.textContent=v(i));
- $("#lines").innerHTML="";$$(".col span").forEach(s=>s.classList.remove("hit"));
- cl.forEach(c=>c.classList.add("spin"));
- const iv=setInterval(()=>cl.forEach(c=>{if(c.classList.contains("spin"))put(c,()=>SY[R(SY.length)])}),70);
- for(let i=0;i<5;i++){await sleep((i?280:700)*k);cl[i].classList.remove("spin");put(cl[i],j=>SY[r.grid[i][j]]);snd([[180+i*40,.05,"square"]])}
- clearInterval(iv);
- (r.lines||[]).forEach(w=>{const L=LINES[w.line];for(let i=0;i<w.count;i++)cl[i].children[L[i]].classList.add("hit");
-  $("#lines").innerHTML+=`<polyline fill="none" stroke="hsl(${w.line*36} 90% 45%)" stroke-width="5" points="${L.map((y,x)=>x*100+50+","+(y*100+50)).join(" ")}"/>`});
- if(r.added)cl.forEach(c=>[...c.children].forEach(s=>{if(s.textContent===SY[7])s.classList.add("hit")}));
- applyState(r);fx(r.win);bigWin("Automat",r.win,r.bet);
- FS.left=Number(r.free_left);FS.won=Number(r.bonus_won);fsUI();
+ clearWin();$(".s5").classList.toggle("free",free);
+ const cl=[...$$(".col")],k=turbo?.35:1,done=[];let scat=0,delay=0;
+ cl.forEach((c,i)=>{const final=r.grid[i].map(v=>SY[v]),tease=scat>=2;
+  delay+=i?(tease?1100:260):900;const ms=delay*k,hit=final.includes(SY[7]);
+  if(tease)done[i-1].then(()=>{c.classList.add("tease");snd([[300,.15],[380,.15],[480,.15],[600,.2]])});
+  done[i]=roll(c,final,ms,Math.round(delay/55)).then(()=>{c.classList.remove("tease");snd(hit?[[880,.12],[1320,.18]]:[[140+i*30,.07,"square"]])});
+  if(hit)scat++});
+ await Promise.all(done);
+ showWin(r);applyState(r);fx(r.win);bigWin("Automat",r.win,r.bet);
+ FS.left=Number(r.free_left);FS.won=Number(r.bonus_won);fsUI();$(".s5").classList.toggle("free",FS.left>0);
  const tag=free?"Free spin: ":"",d=r.win-(free?0:r.bet);
- if(r.added){msg("#m1","🎁 BONUS! +10 free spinov"+(r.win?" · výhra "+r.win+" ◆":""),1);confetti()}
+ if(r.added){msg("#m1","🎁 BONUS! +10 free spinov"+(r.win?" · výhra "+r.win+" ◆":""),1);confetti();coins(50)}
  else msg("#m1",r.win?tag+"Výhra "+r.win+" ◆ (línie: "+r.lines.length+")":tag+"Skús znova…",r.win?1:0);
  logGame("Automat",tag+(r.win?"Výhra "+r.win+" ◆":"Bez výhry"),d);
+ if((auto>0||FS.left)&&(r.win||r.added))await sleep(1500*k);
  busy=false;$("#spin").disabled=false;return true}
 async function run(a){if(running||busy)return;running=true;try{if(a)auto--;let ok=await spinOnce();while(ok&&(FS.left>0||auto>0)){await sleep(FS.left?(turbo?400:1000):600);if(!FS.left){auto--;fsUI()}ok=await spinOnce()}}finally{running=false;auto=0;fsUI()}}
 $("#spin").onclick=()=>run();
