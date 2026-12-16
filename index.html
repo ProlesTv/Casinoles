@@ -706,7 +706,94 @@ body.bw-shake{animation:bwShake .5s}
 }
 @keyframes reelSoft{from{opacity:1}to{opacity:.68}}
 
-</style></head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
+</style><style id="fx-auth-admin">
+/* ===== Animácie: login + panel vedenia (len vizuálna vrstva) ===== */
+.fx-float{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.fx-float i{position:absolute;bottom:-12vh;font-style:normal;color:#e9c66b;opacity:0;animation:fxRise linear infinite;will-change:transform,opacity}
+.fx-float i.r{color:#c4485c}
+@keyframes fxRise{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}12%{opacity:.28}85%{opacity:.18}100%{transform:translate3d(var(--dx,30px),-120vh,0) rotate(var(--rot,300deg));opacity:0}}
+
+/* Login: nábeh karty po častiach */
+.lg-brand>*,.lg-form>*{animation:fxUp .6s cubic-bezier(.2,.8,.2,1) backwards}
+.lg-brand>:nth-child(1){animation-delay:.10s}.lg-brand>:nth-child(2){animation-delay:.18s}.lg-brand>:nth-child(3){animation-delay:.26s}.lg-brand>:nth-child(4){animation-delay:.34s}
+.lg-form>:nth-child(1){animation-delay:.14s}.lg-form>:nth-child(2){animation-delay:.22s}.lg-form>:nth-child(3){animation-delay:.30s}.lg-form>:nth-child(4){animation-delay:.38s}.lg-form>:nth-child(5){animation-delay:.46s}
+@keyframes fxUp{from{opacity:0;transform:translateY(16px)}}
+.lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:linear-gradient(115deg,transparent 42%,rgba(255,226,150,.09) 50%,transparent 58%);transform:translateX(-130%);animation:fxSweep 7s ease-in-out 1.4s infinite}
+@keyframes fxSweep{0%{transform:translateX(-130%)}35%,100%{transform:translateX(130%)}}
+.lg-hero{background:linear-gradient(100deg,#fff0c5 35%,#ffffff 46%,#f5c451 52%,#fff0c5 63%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxShine 6s linear infinite}
+@keyframes fxShine{to{background-position:-260% 0}}
+.lg-logo{animation:fxBob 5s ease-in-out infinite}
+@keyframes fxBob{50%{transform:translateY(-5px)}}
+.lg-perks li{transition:transform .25s,color .25s}.lg-perks li:hover{transform:translateX(5px);color:#fff4d0}
+.lg-perks li:before{animation:fxTwinkle 2.6s ease-in-out infinite}.lg-perks li:nth-child(2):before{animation-delay:.5s}.lg-perks li:nth-child(3):before{animation-delay:1s}
+@keyframes fxTwinkle{50%{transform:scale(1.7) rotate(45deg);filter:drop-shadow(0 0 4px #f5c451)}}
+
+/* Prepínač Prihlásenie / Registrácia: posuvná pilulka */
+.lg-tabs{position:relative}
+.lg-tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:10px;background:linear-gradient(120deg,#f7e7b0,#d6ad53 55%,#a97925);box-shadow:0 6px 18px -8px #e7c46a;transition:transform .38s cubic-bezier(.3,1.2,.4,1)}
+.lg-tabs:has(#tabRegister[aria-selected=true])::before{transform:translateX(calc(100% + 4px))}
+.lg .lg-tabs button{position:relative;z-index:1;transition:color .25s}
+.lg .lg-tabs button[aria-selected=true]{background:transparent}
+.fx-swap{animation:fxSwap .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes fxSwap{from{opacity:0;transform:translateY(10px)}}
+.lg-meter:not([hidden]),.lg-hint:not([hidden]){animation:fxSwap .35s}
+
+/* Polia, tlačidlá, chyba */
+.lg-field>label{transition:color .2s}.lg-field:focus-within>label{color:#f0d48a}
+.lg input{transition:border-color .2s,box-shadow .2s,background .2s}
+.lg .lg-submit{overflow:hidden;transition:filter .2s,box-shadow .25s,transform .12s}
+.lg .lg-submit:active:not(:disabled){transform:scale(.97)}
+.lg .lg-submit::before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .6s}
+.lg .lg-submit:hover:not(:disabled)::before{left:130%}
+.lg-link{transition:color .2s,letter-spacing .25s}.lg .lg-link:hover{letter-spacing:.03em}
+.lg-error{animation:fxDrop .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes fxDrop{from{opacity:0;transform:translateY(-8px)}}
+.fx-shake{animation:fxShake .45s}
+@keyframes fxShake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.lg-badge{animation:fxGlow 3s ease-in-out infinite}
+@keyframes fxGlow{50%{box-shadow:0 0 26px -2px rgba(245,196,81,.55)}}
+.fx-rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);pointer-events:none;animation:fxRip .6s ease-out forwards}
+@keyframes fxRip{to{transform:scale(1);opacity:0}}
+
+/* Panel vedenia */
+#adminPanel header{animation:fxHead .55s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes fxHead{from{opacity:0;transform:translateY(-14px)}}
+.admin-stat{position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;animation:fxUp .6s cubic-bezier(.2,.8,.2,1) backwards}
+.admin-stat:nth-child(1){animation-delay:.12s}.admin-stat:nth-child(2){animation-delay:.22s}.admin-stat:nth-child(3){animation-delay:.32s}
+.admin-stat:hover{transform:translateY(-4px);border-color:rgba(240,212,138,.6);box-shadow:0 16px 34px -18px #e7c46a}
+.admin-stat::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#f0d48a,transparent);transform:translateX(-100%);animation:fxLine 4.5s ease-in-out infinite}
+.admin-stat:nth-child(2)::before{animation-delay:.8s}.admin-stat:nth-child(3)::before{animation-delay:1.6s}
+@keyframes fxLine{0%{transform:translateX(-100%)}40%,100%{transform:translateX(100%)}}
+.admin-stat:nth-child(2) span::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#65d99a;animation:fxPulse 1.8s ease-out infinite}
+@keyframes fxPulse{0%{box-shadow:0 0 0 0 rgba(101,217,154,.65)}100%{box-shadow:0 0 0 9px rgba(101,217,154,0)}}
+#adminPanel>.table{animation:fxUp .65s cubic-bezier(.2,.8,.2,1) backwards;transition:border-color .3s,box-shadow .3s}
+#adminPanel>.table:nth-of-type(1){animation-delay:.38s}#adminPanel>.table:nth-of-type(2){animation-delay:.5s}
+#adminPanel>.table:hover{border-color:rgba(245,196,81,.5);box-shadow:0 18px 46px #0006,0 0 40px -22px #e7c46a,inset 0 0 45px rgba(0,0,0,.25)}
+#adminPanel .promo-card{transition:border-color .25s,transform .25s}#adminPanel .promo-card:hover{transform:translateY(-2px)}
+#adminPanel input,#adminPanel textarea{transition:border-color .2s,box-shadow .2s}
+#adminPanel input:focus,#adminPanel textarea:focus{box-shadow:0 0 0 4px rgba(224,188,92,.15)}
+#adminPanel button{position:relative;overflow:hidden}#adminPanel button:active:not(:disabled){transform:scale(.96)}
+.fx-row{animation:fxRow .45s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*45ms) backwards}
+@keyframes fxRow{from{opacity:0;transform:translateX(-14px)}}
+.admin-player{position:relative;border-radius:10px;transition:background .2s,padding-left .2s}
+.admin-player:hover{background:rgba(245,196,81,.06);padding-left:16px}
+.admin-player::before{content:"";position:absolute;left:0;top:20%;bottom:20%;width:3px;border-radius:3px;background:#f0d48a;transform:scaleY(0);transition:transform .25s}.admin-player:hover::before{transform:scaleY(1)}
+.admin-status.online{animation:fxBlink 2.4s ease-in-out infinite}
+@keyframes fxBlink{50%{opacity:.55}}
+.adm-modal.open{animation:fxFade .25s ease-out}
+.adm-modal.open .adm-modal-card{animation:fxPop .4s cubic-bezier(.2,1.25,.4,1)}
+@keyframes fxFade{from{opacity:0}}
+@keyframes fxPop{from{opacity:0;transform:scale(.9) translateY(14px)}}
+.adm-modal-msg:not(:empty),.promo-message:not(:empty){animation:fxDrop .3s}
+
+@media(prefers-reduced-motion:reduce){
+.fx-float{display:none}
+.lg-brand>*,.lg-form>*,.lg::after,.lg-hero,.lg-logo,.lg-badge,.lg-perks li:before,.admin-stat,.admin-stat::before,.admin-stat span::before,#adminPanel header,#adminPanel>.table,.fx-row,.fx-swap,.fx-shake,.admin-status.online,.adm-modal.open,.adm-modal.open .adm-modal-card{animation:none!important}
+.lg-hero{color:#fff0c5;background:none}
+.lg-tabs::before,.admin-player,.admin-stat{transition:none}
+}
+</style>
+</head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
 <img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
 <div class="lg-hero">CasinoLes</div>
@@ -2139,6 +2226,55 @@ setInterval(()=>{
     if(b.classList.contains("bomb")){b.dataset.fx=1;const hit=b.textContent=="💥";b.style.animationDelay=(hit?0:150+k++*80)+"ms";if(hit){tmp(g,"shake",600);burst(b,14,["💥","🔥","✦"])}}
     else if(b.classList.contains("gem")){b.dataset.fx=1;burst(b,6,["✦","💎"])}})},
     {attributes:true,attributeFilter:["class"],subtree:true});
+})();
+</script>
+<script>
+/* Animácie login + admin – len vizuálna vrstva, logika ostáva nedotknutá */
+(function(){
+  var RM=matchMedia("(prefers-reduced-motion:reduce)").matches,g=function(i){return document.getElementById(i)};
+  /* 1) plávajúce karetné symboly na pozadí */
+  if(!RM)["authScreen","adminScreen"].forEach(function(id){
+    var s=g(id);if(!s)return;var w=document.createElement("div");w.className="fx-float";w.setAttribute("aria-hidden","true");
+    var G=["♠","♥","♦","♣","◆"];
+    for(var i=0;i<14;i++){var e=document.createElement("i"),k=i%5;
+      e.textContent=G[k];if(k==1||k==2)e.className="r";
+      e.style.cssText="left:"+(Math.random()*96)+"%;font-size:"+(16+Math.random()*26)+"px;animation-duration:"+(16+Math.random()*16)+"s;animation-delay:-"+(Math.random()*24)+"s;--dx:"+(Math.random()*120-60)+"px;--rot:"+(Math.random()*500-250)+"deg";
+      w.appendChild(e)}
+    s.insertBefore(w,s.firstChild)});
+  /* 2) animácia pri prepnutí Prihlásenie / Registrácia */
+  function swap(){["lgTitle","lgSub","authForm"].forEach(function(id){var e=g(id);if(!e)return;e.classList.remove("fx-swap");void e.offsetWidth;e.classList.add("fx-swap")})}
+  ["tabLogin","tabRegister"].forEach(function(id){var b=g(id);if(b)b.addEventListener("click",swap)});
+  document.addEventListener("animationend",function(e){if(e.target.classList)e.target.classList.remove("fx-swap","fx-shake")});
+  /* 3) zatrasenie formulára pri chybe */
+  [["authError","authForm"],["adminError","adminForm"]].forEach(function(p){
+    var er=g(p[0]),fm=g(p[1]);if(!er||!fm)return;
+    new MutationObserver(function(){if(!er.textContent.trim()||RM)return;fm.classList.remove("fx-shake");void fm.offsetWidth;fm.classList.add("fx-shake")}).observe(er,{childList:true,characterData:true,subtree:true})});
+  /* 4) ripple na hlavných tlačidlách */
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest(".lg-submit,#adminPanel .big");if(!b||RM||b.disabled)return;
+    var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement("span");
+    s.className="fx-rip";s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";
+    b.appendChild(s);setTimeout(function(){s.remove()},650)});
+  /* 5) štatistiky: plynulé počítanie čísel */
+  function num(el){
+    var own=null,raf=0;
+    new MutationObserver(function(){
+      var t=el.textContent;if(t===own)return;
+      var to=parseInt(t.replace(/\D/g,""),10);if(isNaN(to))return;
+      var from=el._v||0;el._v=to;if(RM||from===to){own=t;return}
+      cancelAnimationFrame(raf);var t0=performance.now(),D=800;
+      (function step(n){var p=Math.min(1,(n-t0)/D),v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));
+        own=v.toLocaleString("sk-SK");el.textContent=own;if(p<1)raf=requestAnimationFrame(step)})(t0);
+    }).observe(el,{childList:true,characterData:true,subtree:true});
+  }
+  ["adminTotal","adminOnline","adminOffline"].forEach(function(id){var e=g(id);if(e)num(e)});
+  /* 6) zoznam hráčov: postupný nábeh riadkov len pri zmene zoznamu (nie pri každom 15 s obnovení) */
+  var L=g("onlineList"),sig="";
+  if(L)new MutationObserver(function(){
+    var rows=L.querySelectorAll(".admin-player"),s=[].map.call(rows,function(r){var b=r.querySelector("b");return b?b.textContent:""}).join("|");
+    if(s===sig)return;sig=s;if(RM)return;
+    [].forEach.call(rows,function(r,i){if(i>14)return;r.style.setProperty("--i",i);r.classList.add("fx-row")});
+  }).observe(L,{childList:true});
 })();
 </script>
 </body></html>
