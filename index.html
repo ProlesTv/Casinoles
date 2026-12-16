@@ -255,6 +255,16 @@ button.on,.big{background:linear-gradient(120deg,#f7e7b0,#d6ad53 52%,#a97925);co
 .admin-badge{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:6px;background:rgba(240,212,138,.15);color:#f0d48a;font:700 10px system-ui;letter-spacing:.06em;vertical-align:middle}
 .admin-bal{color:#f0d48a;font-weight:600}
 .admin-player.is-banned{opacity:.7}
+.admin-chatlist{margin-top:10px;max-height:420px;overflow:auto}
+.admin-chatmsg{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px;border-bottom:1px solid #ffffff18}
+.admin-chatmsg:last-child{border-bottom:0}
+.admin-chatmsg .cm-main{min-width:0;flex:1}
+.admin-chatmsg .cm-meta{font:12px system-ui;color:#a9a28c;margin-bottom:3px}
+.admin-chatmsg .cm-meta b{color:#f0d48a;font-weight:700}
+.admin-chatmsg .cm-text{font:14px system-ui;color:#f8f2e5;overflow-wrap:anywhere}
+.admin-chatmsg .cm-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.admin-chatmsg .cm-act button{padding:5px 10px;font-size:12px}
+.cm-muted{margin-left:6px;color:#ff9f9f;font:700 11px system-ui}
 .admin-status{font:12px system-ui;white-space:nowrap}.admin-status.online{color:#65d99a}.admin-status.offline{color:#aaa18c}
 @media(max-width:520px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stat{padding:12px}.admin-stat strong{font-size:23px}}
 
@@ -864,6 +874,11 @@ body.bw-shake{animation:bwShake .5s}
 </div>
 <div id="onlineList" style="margin-top:12px">Načítavam…</div>
 </div>
+<div class="table" id="adminChatBox" style="margin-top:18px;text-align:left">
+<div class="admin-users-head"><div><h2 style="color:var(--g)">💬 Moderovanie chatu</h2><p class="pay" id="adminChatSummary">Načítavam…</p></div><button id="refreshAdminChat" type="button">↻ Obnoviť</button></div>
+<input id="adminChatSearch" type="search" placeholder="Hľadať v správach alebo podľa hráča…" aria-label="Hľadať v chate">
+<div id="adminChatList" class="admin-chatlist">Načítavam…</div>
+</div>
 <div class="table" style="margin-top:18px;text-align:left">
 <h2 style="color:var(--g)">🎟️ Správa promo kódov</h2>
 <p class="pay">Vytvor promo kód s bonusovými virtuálnymi kreditmi. Kód môže každý účet použiť iba raz.</p>
@@ -1304,8 +1319,55 @@ async function loadAdmin(){
     $("#cOffline").textContent=adminPlayers.length-online-banned;
     $("#adminUpdated").textContent="Naposledy obnovené: "+new Date().toLocaleTimeString("sk-SK");
     renderAdminPlayers();
+    loadAdminChat();
   }catch(e){$("#adminSummary").textContent=e.message||"Nepodarilo sa načítať údaje vedenia.";$("#onlineList").textContent="Údaje hráčov sa nepodarilo načítať."}
 }
+/* Admin: moderovanie chatu (mazanie, umlčanie – overenie práv robí server) */
+let adminChat=[],adminMuted={};
+function renderAdminChat(){
+  const q=($("#adminChatSearch")?.value||"").trim().toLocaleLowerCase("sk"),now=Date.now();
+  const list=adminChat.filter(m=>!q||(m.username||"").toLocaleLowerCase("sk").includes(q)||(m.message||"").toLocaleLowerCase("sk").includes(q));
+  $("#adminChatList").innerHTML=list.length?list.map(m=>{
+    const admin=adminPlayers.find(p=>p.id===m.user_id),isAdm=admin&&admin.role==="admin";
+    const until=adminMuted[m.user_id],muted=until&&new Date(until).getTime()>now;
+    const t=new Date(m.created_at),time=Number.isNaN(t.getTime())?"":t.toLocaleString("sk-SK",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
+    const uid=escapeHtml(m.user_id||""),nm=escapeHtml(m.username||"Hráč");
+    const mute=isAdm?"":(muted?`<button type="button" data-cm-unmute="${uid}" data-name="${nm}">Zrušiť umlčanie</button>`:`<button type="button" data-cm-mute="${uid}" data-name="${nm}">Umlčať</button>`);
+    const purge=isAdm?"":`<button type="button" data-cm-purge="${uid}" data-name="${nm}" title="Zmazať všetky správy hráča">Zmazať všetky</button>`;
+    return `<div class="admin-chatmsg"><div class="cm-main"><div class="cm-meta"><b>${nm}</b> · ${escapeHtml(time)}${muted?'<span class="cm-muted">🔇 UMLČANÝ</span>':""}</div><div class="cm-text">${escapeHtml(m.message||"")}</div></div><div class="cm-act"><button type="button" data-cm-del="${escapeHtml(String(m.id))}">🗑 Zmazať</button>${mute}${purge}</div></div>`;
+  }).join(""):(q?"Nenašla sa žiadna správa.":"V chate zatiaľ nie sú správy.");
+  const mutedCount=Object.values(adminMuted).filter(u=>u&&new Date(u).getTime()>now).length;
+  $("#adminChatSummary").textContent=`Posledné správy: ${adminChat.length} · Umlčaní hráči: ${mutedCount}`;
+}
+async function loadAdminChat(){
+  try{
+    const {data,error}=await db.from("chat_messages").select("id,user_id,username,message,created_at").order("created_at",{ascending:false}).limit(100);
+    if(error)throw error;
+    adminChat=data||[];
+    adminMuted={};
+    try{const r=await db.from("profiles").select("id,chat_muted_until").not("chat_muted_until","is",null);if(!r.error)(r.data||[]).forEach(x=>adminMuted[x.id]=x.chat_muted_until)}catch(_){}
+    renderAdminChat();
+  }catch(e){$("#adminChatSummary").textContent=e.message||"Chat sa nepodarilo načítať.";$("#adminChatList").textContent="Správy chatu sa nepodarilo načítať."}
+}
+$("#adminChatList").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  let fn,args,ask;
+  if(b.dataset.cmDel!==undefined){fn="admin_delete_chat_message";args={p_id:b.dataset.cmDel};ask="Zmazať túto správu?"}
+  else if(b.dataset.cmPurge!==undefined){fn="admin_clear_user_chat";args={p_user:b.dataset.cmPurge};ask="Zmazať VŠETKY správy hráča "+b.dataset.name+"?"}
+  else if(b.dataset.cmUnmute!==undefined){fn="admin_mute_chat";args={p_user:b.dataset.cmUnmute,p_minutes:0};ask="Zrušiť umlčanie hráča "+b.dataset.name+"?"}
+  else if(b.dataset.cmMute!==undefined){
+    const m=prompt("Na koľko minút umlčať hráča "+b.dataset.name+"? (napr. 10, 60, 1440)","10");if(m===null)return;
+    const mins=Math.round(Number(m));if(!(mins>0&&mins<=525600)){alert("Zadaj počet minút od 1 do 525600.");return}
+    fn="admin_mute_chat";args={p_user:b.dataset.cmMute,p_minutes:mins};
+  }else return;
+  if(ask&&!confirm(ask))return;
+  b.disabled=true;
+  const {error}=await db.rpc(fn,args);
+  if(error){alert(error.message);b.disabled=false;return}
+  await loadAdminChat();
+});
+$("#adminChatSearch").addEventListener("input",renderAdminChat);
+$("#refreshAdminChat").onclick=loadAdminChat;
 $("#refreshAdmin").onclick=loadAdmin;
 $("#adminSearch").addEventListener("input",renderAdminPlayers);
 $("#adminFilters").addEventListener("click",e=>{const c=e.target.closest("[data-filter]");if(!c)return;adminFilter=c.dataset.filter;document.querySelectorAll("#adminFilters .chip").forEach(x=>x.classList.toggle("active",x===c));renderAdminPlayers();});
@@ -1489,7 +1551,7 @@ async function startChat(){
   chatUser=user;
   if(!await loadChat())return;
   if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}
-  chatChannel=db.channel('casinoles-public-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},payload=>appendChatMessage(payload.new)).subscribe(status=>{
+  chatChannel=db.channel('casinoles-public-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},payload=>appendChatMessage(payload.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'chat_messages'},payload=>{const id=payload.old&&payload.old.id;if(id===undefined||id===null)return;const n=$('#chatMessages').querySelector('[data-chat-id="'+String(id).replace(/[^0-9]/g,'')+'"]');if(n)n.remove();}).subscribe(status=>{
     $('#chatStatus').textContent=status==='SUBSCRIBED'?'🟢 Pripojený':status==='CHANNEL_ERROR'?'Problém s pripojením':'Pripájam…';
   });
   chatStarted=true;
