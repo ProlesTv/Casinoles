@@ -908,7 +908,7 @@ body.bw-shake{animation:bwShake .5s}
 
 
 <section class="lobby" aria-label="Herná lobby"><h2>Vyber si hru</h2><p>Štyri hry, žiadne sťahovanie a žiadne reálne peniaze. Hráš len o virtuálne kredity.</p><div class="lobby-grid">
-<button class="game-card" data-go="slots"><span class="ico">🎰</span><b>Automat</b><span>Tri valce, jedno ťahanie. Trafíš trojicu a výplata je hneď.</span><em>až 500× stávka</em></button>
+<button class="game-card" data-go="slots"><span class="ico">🎰</span><b>Automat</b><span>Wild 🃏, scatter 🎁, free spiny s výhrami ×2 a autoplay.</span><em>až 250× + free spiny</em></button>
 <button class="game-card" data-go="roul"><span class="ico">🎡</span><b>Ruleta</b><span>Červená, čierna alebo nula. Sleduj históriu posledných čísel.</span><em>×2 · nula ×36</em></button>
 <button class="game-card" data-go="bj"><span class="ico">🃏</span><b>Blackjack</b><span>Poraz krupiéra a nepresiahni 21. Krupiér stojí na 17.</span><em>blackjack 3:2</em></button>
 <button class="game-card" data-go="dice"><span class="ico">🎲</span><b>Kocky</b><span>Tipni si súčet dvoch kociek: pod 7, presne 7 alebo nad 7.</span><em>až ×5,7</em></button>
@@ -1032,9 +1032,10 @@ body.bw-shake{animation:bwShake .5s}
 
 <div class="bets">Stávka:<span id="bets"></span><span class="custom-bet"><input id="customBet" type="number" min="1" step="1" placeholder="Vlastná stávka" aria-label="Vlastná stávka"><button id="setBet" type="button">Nastaviť</button></span></div>
 
-<div class="table" id="slots"><div class="reels"><div class="reel">7️⃣</div><div class="reel">7️⃣</div><div class="reel">7️⃣</div></div>
-<button class="big" id="spin">TOČIŤ</button><div class="msg" id="m1"></div>
-<div class="pay">3× 🍒 5× · 🍋 14× · 🔔 25× · ⭐ 50× · 💎 125× · 7️⃣ 500× &nbsp;|&nbsp; presne 2× 🍒 = vrátená stávka</div></div>
+<style>.fsbar{margin:0 0 14px;padding:10px 14px;border-radius:14px;font:700 14px system-ui;color:#2a1d00;background:var(--gold);animation:fsp 1.1s ease-in-out infinite alternate}@keyframes fsp{to{box-shadow:0 0 28px 4px #f5c451aa}}#slots .row{margin-bottom:6px}#slots .row button:not(.big){padding:12px 16px}</style>
+<div class="table" id="slots"><div class="fsbar hide" id="fsBar">🎁 FREE SPINY: <b id="fsLeft">0</b> · výhry ×2 · bonus výhra <b id="fsWon">0</b> ◆</div><div class="reels"><div class="reel">7️⃣</div><div class="reel">7️⃣</div><div class="reel">7️⃣</div></div>
+<div class="row"><button class="big" id="spin">TOČIŤ</button><button id="autoBtn" type="button">AUTO ×10</button><button id="turboBtn" type="button">⚡ Turbo</button></div><div class="msg" id="m1"></div>
+<div class="pay">3× 🍒 3× · 🍋 7× · 🔔 12× · ⭐ 25× · 💎 60× · 7️⃣ 250× &nbsp;|&nbsp; 🃏 WILD nahrádza všetko &nbsp;|&nbsp; presne 2× 🍒 = vrátená stávka<br>🎁 SCATTER: 2× = 5 free spinov, 3× = 10 free spinov · vo free spinoch sú výhry ×2 a stávka sa neplatí (možný retrigger)</div></div>
 
 <div class="table hide" id="roul"><div class="num green" id="rn">0</div>
 <div class="row"><button class="on" data-c="red">🔴 Červená ×2</button> <button data-c="black">⚫ Čierna ×2</button> <button data-c="zero">🟢 Nula ×36</button></div><br>
@@ -1576,16 +1577,32 @@ $("#reset").onclick=async()=>{try{applyState(await rpc("refill_if_broke"))}catch
 
 /* AUTOMAT */
 const fail=(id,btn,e)=>{msg(id,e.message||"Chyba servera",0);busy=false;if(btn)$(btn).disabled=false};
-$("#spin").onclick=async()=>{
- if(busy||!pay())return;busy=true;msg("#m1","");$("#spin").disabled=true;
- let r;try{r=await rpc("play_slots",{p_bet:bet})}catch(e){return fail("#m1","#spin",e)}
- showSpent();const rl=[...$$(".reel")],SY=["🍒","🍋","🔔","⭐","💎","7️⃣"];
- rl.forEach(x=>x.classList.add("spin"));
+let FS={left:0,won:0},auto=0,turbo=false,v2=true,running=false;
+const SY=["🍒","🍋","🔔","⭐","💎","7️⃣","🃏","🎁"];
+function fsUI(){const o=FS.left>0;$("#fsBar").classList.toggle("hide",!o);$("#fsLeft").textContent=FS.left;$("#fsWon").textContent=Math.round(FS.won).toLocaleString("sk-SK");$("#spin").textContent=o?"FREE SPIN":"TOČIŤ";$("#autoBtn").textContent=auto>0?"STOP ("+auto+")":"AUTO ×10"}
+async function refreshFS(){if(!v2||!loggedIn||running)return;try{const s=await rpc("slots_state");FS.left=Number(s.free_left||0);FS.won=Number(s.won||0);fsUI();if(FS.left)msg("#m1","🎁 Máš "+FS.left+" free spinov – stlač FREE SPIN",1)}catch(e){}}
+const slotRpc=async()=>{if(v2){try{return await rpc("play_slots_v2",{p_bet:bet})}catch(e){if(!/play_slots_v2|schema cache|does not exist/i.test(e.message||""))throw e;v2=false}}return rpc("play_slots",{p_bet:bet})};
+async function spinOnce(){
+ if(busy||(!FS.left&&!pay()))return false;
+ busy=true;msg("#m1","");$("#spin").disabled=true;
+ let r;try{r=await slotRpc()}catch(e){fail("#m1","#spin",e);return false}
+ const free=!!r.is_free;if(!free)showSpent();
+ const rl=[...$$(".reel")],k=turbo?.35:1;rl.forEach(x=>x.classList.add("spin"));
  const iv=setInterval(()=>rl.forEach(x=>{if(x.classList.contains("spin"))x.textContent=SY[R(SY.length)]}),70);
- for(let i=0;i<3;i++){await sleep(600+i*450);rl[i].classList.remove("spin");rl[i].textContent=r.reels[i]}
+ for(let i=0;i<3;i++){await sleep((600+i*450)*k);rl[i].classList.remove("spin");rl[i].textContent=r.reels[i]}
  clearInterval(iv);applyState(r);fx(r.win);bigWin("Automat",r.win,r.bet);
- if(r.mult==1){msg("#m1","Dve čerešne – stávka vrátená",-1);logGame("Automat","Vrátená stávka",0)}else if(r.mult){msg("#m1","Výhra "+r.win+" ◆ (×"+r.mult+")",1);logGame("Automat","Výhra ×"+r.mult,r.win-r.bet)}else{msg("#m1","Skús znova…",0);logGame("Automat","Bez výhry",-r.bet)}
- busy=false;$("#spin").disabled=false};
+ FS.left=Number(r.free_left||0);FS.won=Number(r.bonus_won||0);const add=Number(r.added||0),tag=free?"Free spin: ":"",d=r.win-(free?0:r.bet);fsUI();
+ if(add){msg("#m1","🎁 BONUS! +"+add+" free spinov, výhry ×2"+(r.win?" · výhra "+r.win+" ◆":""),1);snd([[523,.12],[784,.12],[1047,.3]]);confetti();logGame("Automat","Bonus +"+add+" free spinov",d)}
+ else if(r.mult==1&&!free){msg("#m1","Dve čerešne – stávka vrátená",-1);logGame("Automat","Vrátená stávka",0)}
+ else if(r.mult){msg("#m1",tag+"Výhra "+r.win+" ◆ (×"+r.mult+")",1);logGame("Automat",tag+"Výhra ×"+r.mult,d)}
+ else{msg("#m1",free?"Free spin bez výhry…":"Skús znova…",0);logGame("Automat",tag+"Bez výhry",d)}
+ if(free&&!FS.left)msg("#m1","🏁 Bonus skončil – z free spinov spolu "+Math.round(FS.won)+" ◆",1);
+ busy=false;$("#spin").disabled=false;return true}
+async function run(a){if(running||busy)return;running=true;try{if(a)auto--;let ok=await spinOnce();while(ok&&(FS.left>0||auto>0)){await sleep(FS.left?(turbo?400:1000):600);if(!FS.left){auto--;fsUI()}ok=await spinOnce()}}finally{running=false;auto=0;fsUI()}}
+$("#spin").onclick=()=>run();
+$("#autoBtn").onclick=()=>{if(running){auto=0;fsUI()}else{auto=10;fsUI();run(true)}};
+$("#turboBtn").onclick=e=>{turbo=!turbo;e.currentTarget.classList.toggle("on",turbo)};
+$('.tabs button[data-t="slots"]').addEventListener("click",refreshFS);setTimeout(refreshFS,2500);
 
 /* RULETA */
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36],col=n=>n==0?"green":REDS.includes(n)?"red":"black";
