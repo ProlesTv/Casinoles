@@ -1068,6 +1068,7 @@ body.bw-shake{animation:bwShake .5s}
 .banner{position:absolute;left:50%;top:14%;translate:-50% -50%;z-index:4;white-space:nowrap;font:900 clamp(22px,7vw,46px) system-ui;color:#fff36b;text-shadow:0 0 6px #7a1d00,0 3px 0 #b4380a,0 0 24px #ff8a00;pointer-events:none;animation:pop .6s cubic-bezier(.3,2,.5,1),beat .5s .6s infinite alternate}
 @keyframes beat{to{scale:1.15;rotate:2deg}}
 .spark{width:7px;height:7px;border-radius:50%}
+.s5.quiet span.hit{animation:none}
 @media(prefers-reduced-motion:reduce){.flash,.rays,.rays:before,.banner,.col span.hit,.col.tease,#app .reels.s5.free,#app .reels.s5.boom{animation:none}}
 </style>
 <div class="table" id="slots"><div class="fsbar hide" id="fsBar">🎁 FREE SPINY: <b id="fsLeft">0</b> · výhry ×2 · bonus výhra <b id="fsWon">0</b> ◆</div><div class="reels s5"><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><svg id="lines" viewBox="0 0 500 300" preserveAspectRatio="none"></svg></div>
@@ -1639,16 +1640,18 @@ function coins(n){if(calm)return;const box=$(".s5").getBoundingClientRect();
 function showWin(r){
  const cl=[...$$(".col")],lines=r.lines||[];
  const cells=w=>Array.from({length:w.count},(_,i)=>cl[i].children[LINES[w.line][i]]);
- const poly=w=>`<polyline pathLength="1" fill="none" stroke="hsl(${w.line*36} 95% 50%)" stroke-width="6" stroke-linejoin="round" points="${LINES[w.line].map((y,x)=>x*100+50+","+(y*100+50)).join(" ")}"/>`;
+ const poly=w=>`<polyline pathLength="1" fill="none" stroke="hsl(${w.line*36} 95% 50%)" stroke-width="6" stroke-linejoin="round" points="${LINES[w.line].slice(0,w.count).map((y,x)=>x*100+50+","+(y*100+50)).join(" ")}"/>`;
  const scat=r.added?[...$$(".col span")].filter(s=>s.textContent===SY[7]):[];
  const light=list=>{$$(".col span").forEach(s=>s.classList.toggle("hit",list.includes(s)))};
  if(!r.win&&!r.added)return;
  $(".s5").classList.add("dim");light([...lines.flatMap(cells),...scat]);$("#lines").innerHTML=lines.map(poly).join("");
  if(lines.length>1){let i=0;cycle=setInterval(()=>{const w=lines[i++%lines.length];light([...cells(w),...scat]);$("#lines").innerHTML=poly(w)},2000)}
- if(!r.win)return;
+ const gain=r.win-(r.is_free?0:r.bet);
+ $(".s5").classList.toggle("quiet",gain<=0&&!r.added);
+ if(!r.win||gain<=0)return;
  const big=r.win>=r.bet*10,pop=document.createElement("div"),t0=performance.now(),dur=big?4500:2200;pop.className="winpop";$(".s5").append(pop);
  const tick=t=>{const q=Math.max(0,Math.min(1,(t-t0)/dur));pop.textContent="+"+Math.round(r.win*q).toLocaleString("sk-SK")+" ◆";if(q<1)counter=requestAnimationFrame(tick)};tick(t0);
- coins(big?110:r.win>r.bet?45:15);celebrate(r,big)}
+ coins(big?110:45);celebrate(r,big)}
 function celebrate(r,big){
  const box=$(".s5"),fx=(cls,txt,ms)=>{const e=document.createElement("div");e.className=cls+" fxx";e.textContent=txt||"";box.append(e);setTimeout(()=>e.remove(),ms)};
  fx("flash","",900);fx("rays","",big?6000:3000);
@@ -1672,13 +1675,14 @@ async function spinOnce(){
   done[i]=roll(c,final,ms,Math.round(delay/55)).then(()=>{c.classList.remove("tease");snd(hit?[[880,.12],[1320,.18]]:[[140+i*30,.07,"square"]])});
   if(hit)scat++});
  await Promise.all(done);
- showWin(r);applyState(r);fx(r.win);bigWin("Automat",r.win,r.bet);
+ showWin(r);applyState(r);fx(r.win);if(r.win>(free?0:r.bet))bigWin("Automat",r.win,r.bet);
  FS.left=Number(r.free_left);FS.won=Number(r.bonus_won);fsUI();$(".s5").classList.toggle("free",FS.left>0);
  const tag=free?"Free spin: ":"",d=r.win-(free?0:r.bet);
  if(r.added){msg("#m1","🎁 BONUS! +10 free spinov"+(r.win?" · výhra "+r.win+" ◆":""),1);confetti();coins(50)}
- else msg("#m1",r.win?tag+"Výhra "+r.win+" ◆ (línie: "+r.lines.length+")":tag+"Skús znova…",r.win?1:0);
- logGame("Automat",tag+(r.win?"Výhra "+r.win+" ◆":"Bez výhry"),d);
- if((auto>0||FS.left)&&(r.win||r.added))await sleep((r.win>=r.bet*10?6500:4000)*k);
+ else if(d>0)msg("#m1",tag+"Zisk +"+d+" ◆ (vyplatené "+r.win+" ◆)",1);
+ else msg("#m1",r.win?"Vrátilo sa "+r.win+" z "+r.bet+" ◆"+(d<0?" (strata "+(-d)+" ◆)":""):tag+"Skús znova…",r.win?-1:0);
+ logGame("Automat",tag+(d>0?"Výhra":r.win?"Vrátené "+r.win+" ◆":"Bez výhry"),d);
+ if((auto>0||FS.left)&&(r.win||r.added))await sleep((r.win>=r.bet*10?6500:d>0||r.added?4000:1200)*k);
  busy=false;$("#spin").disabled=false;return true}
 async function run(a){if(running||busy)return;running=true;try{if(a)auto--;let ok=await spinOnce();while(ok&&(FS.left>0||auto>0)){await sleep(FS.left?(turbo?400:1000):600);if(!FS.left){auto--;fsUI()}ok=await spinOnce()}}finally{running=false;auto=0;fsUI()}}
 $("#spin").onclick=()=>run();
