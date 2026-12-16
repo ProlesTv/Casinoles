@@ -245,8 +245,18 @@ button.on,.big{background:linear-gradient(120deg,#f7e7b0,#d6ad53 52%,#a97925);co
 .adm-quick button{padding:6px 10px;font-size:12px}
 .adm-modal-actions{display:flex;gap:8px;margin-top:14px}.adm-modal-actions button{flex:1}
 .adm-modal-msg{min-height:20px;margin-top:10px;font:13px system-ui;color:#ff9999}.adm-modal-msg.ok{color:#6ef0a0}
+.admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.admin-chips{display:flex;gap:6px;flex-wrap:wrap}
+.admin-chips .chip{padding:6px 12px;font:600 12px system-ui;border-radius:999px;background:#090908;color:#d9cfb6;border:1px solid #4d4129}
+.admin-chips .chip span{opacity:.7;margin-left:4px}
+.admin-chips .chip.active{background:#f0d48a;color:#1a1405;border-color:#f0d48a}
+#adminSort{padding:8px 10px;border:1px solid #4d4129;border-radius:10px;background:#090908;color:#f8f2e5;font:13px system-ui}
+.admin-avatar{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#2a2210,#0d0b06);border:1px solid rgba(201,163,78,.4);color:#f0d48a;font:700 15px system-ui;margin-right:12px}
+.admin-badge{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:6px;background:rgba(240,212,138,.15);color:#f0d48a;font:700 10px system-ui;letter-spacing:.06em;vertical-align:middle}
+.admin-bal{color:#f0d48a;font-weight:600}
+.admin-player.is-banned{opacity:.7}
 .admin-status{font:12px system-ui;white-space:nowrap}.admin-status.online{color:#65d99a}.admin-status.offline{color:#aaa18c}
-@media(max-width:520px){.admin-stats{grid-template-columns:1fr}.admin-stat{padding:12px}.admin-stat strong{font-size:23px}}
+@media(max-width:520px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stat{padding:12px}.admin-stat strong{font-size:23px}}
 
 /* Step 6: promo codes and notifications */
 .promo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.promo-card{padding:18px;border:1px solid #c9a34e55;border-radius:15px;background:linear-gradient(145deg,#17140d,#090908);text-align:left}.promo-card h3{color:#f0d48a;margin:0 0 8px}.promo-card p{color:#aaa18c;font:13px/1.5 system-ui}.promo-card input,.promo-card textarea{width:100%;margin:7px 0;padding:12px;border:1px solid #4d4129;border-radius:9px;background:#090908;color:#f8f2e5;font:14px system-ui}.promo-message{min-height:22px;margin-top:8px;color:#e8d39d;font:13px system-ui}.notification-item{padding:14px;border:1px solid #c9a34e33;border-radius:12px;background:#12100b;text-align:left;margin:10px 0}.notification-item b{color:#f0d48a}.notification-item p{margin:6px 0 0;color:#d4cbb8;white-space:pre-wrap}.notification-item small{color:#928873}@media(max-width:600px){.promo-grid{grid-template-columns:1fr}}
@@ -831,10 +841,27 @@ body.bw-shake{animation:bwShake .5s}
 <div class="admin-stat"><span>Všetky účty</span><strong id="adminTotal">—</strong></div>
 <div class="admin-stat"><span>Online hráči</span><strong id="adminOnline">—</strong></div>
 <div class="admin-stat"><span>Offline hráči</span><strong id="adminOffline">—</strong></div>
+<div class="admin-stat"><span>Zablokovaní</span><strong id="adminBanned">—</strong></div>
+<div class="admin-stat"><span>Kredity spolu ◆</span><strong id="adminBalance">—</strong></div>
+<div class="admin-stat"><span>Priemerný zostatok ◆</span><strong id="adminAvg">—</strong></div>
 </div>
 <div class="table" style="margin-top:18px;text-align:left">
-<div class="admin-users-head"><div><h2 style="color:var(--g)">Správa hráčov</h2><p class="pay" id="adminSummary">Načítavam…</p></div><button id="refreshAdmin" type="button">↻ Obnoviť</button></div>
+<div class="admin-users-head"><div><h2 style="color:var(--g)">Správa hráčov</h2><p class="pay" id="adminSummary">Načítavam…</p><p class="pay" id="adminUpdated" style="font-size:12px;opacity:.7"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="exportAdmin" type="button" title="Stiahnuť zobrazených hráčov ako CSV">⬇ Export CSV</button><button id="refreshAdmin" type="button">↻ Obnoviť</button></div></div>
 <input id="adminSearch" type="search" placeholder="Vyhľadať hráča podľa mena…" aria-label="Vyhľadať hráča">
+<div class="admin-toolbar">
+<div class="admin-chips" id="adminFilters" role="group" aria-label="Filter hráčov">
+<button type="button" class="chip active" data-filter="all">Všetci <span id="cAll">0</span></button>
+<button type="button" class="chip" data-filter="online">Online <span id="cOnline">0</span></button>
+<button type="button" class="chip" data-filter="offline">Offline <span id="cOffline">0</span></button>
+<button type="button" class="chip" data-filter="banned">Zablokovaní <span id="cBanned">0</span></button>
+</div>
+<select id="adminSort" aria-label="Triedenie hráčov">
+<option value="name">Meno A–Z</option>
+<option value="balance-desc">Zostatok: od najvyššieho</option>
+<option value="balance-asc">Zostatok: od najnižšieho</option>
+<option value="seen">Naposledy aktívni</option>
+</select>
+</div>
 <div id="onlineList" style="margin-top:12px">Načítavam…</div>
 </div>
 <div class="table" style="margin-top:18px;text-align:left">
@@ -1211,19 +1238,44 @@ $("#adminSubmit").onclick=async()=>{
   }catch(e){await db.auth.signOut();$("#adminError").textContent=e.message||"Chyba prihlásenia";}
 };
 $("#adminLogout").onclick=async()=>{await db.auth.signOut();$("#adminPanel").style.display="none";showAuth();};
-let adminPlayers=[];
-function renderAdminPlayers(){
+let adminPlayers=[],adminFilter="all",adminSort="name";
+const isOnline=(x,now)=>!x.banned&&x.last_seen&&now-new Date(x.last_seen).getTime()<60000;
+function relTime(iso,now){
+  if(!iso)return "Zatiaľ bez aktivity";
+  const s=Math.max(0,Math.round((now-new Date(iso).getTime())/1000));
+  if(s<60)return "práve teraz";
+  if(s<3600)return "pred "+Math.floor(s/60)+" min";
+  if(s<86400)return "pred "+Math.floor(s/3600)+" h";
+  if(s<86400*30)return "pred "+Math.floor(s/86400)+" d";
+  return new Date(iso).toLocaleDateString("sk-SK");
+}
+function getAdminView(){
   const q=($("#adminSearch")?.value||"").trim().toLocaleLowerCase("sk"),now=Date.now();
-  const filtered=adminPlayers.filter(x=>(x.username||"").toLocaleLowerCase("sk").includes(q));
+  let list=adminPlayers.filter(x=>(x.username||"").toLocaleLowerCase("sk").includes(q));
+  list=list.filter(x=>adminFilter==="online"?isOnline(x,now):adminFilter==="offline"?(!x.banned&&!isOnline(x,now)):adminFilter==="banned"?!!x.banned:true);
+  const ts=x=>x.last_seen?new Date(x.last_seen).getTime():0,bal=x=>Number(x.balance||0);
+  list.sort(adminSort==="balance-desc"?(a,b)=>bal(b)-bal(a):adminSort==="balance-asc"?(a,b)=>bal(a)-bal(b):adminSort==="seen"?(a,b)=>ts(b)-ts(a):(a,b)=>(a.username||"").localeCompare(b.username||"","sk"));
+  return list;
+}
+function renderAdminPlayers(){
+  const q=($("#adminSearch")?.value||"").trim(),now=Date.now(),filtered=getAdminView();
   $("#onlineList").innerHTML=filtered.length?filtered.map(x=>{
-    const online=x.last_seen&&now-new Date(x.last_seen).getTime()<60000;
-    const when=x.last_seen?new Date(x.last_seen).toLocaleString("sk-SK"):"Zatiaľ bez aktivity";
+    const online=isOnline(x,now);
+    const when=relTime(x.last_seen,now),full=x.last_seen?new Date(x.last_seen).toLocaleString("sk-SK"):"";
     const isAdmin=x.role==="admin";
+    const name=x.username||"Neznámy hráč";
     const status=x.banned?'<span class="admin-status offline">⛔ ZABLOKOVANÝ</span>':`<span class="admin-status ${online?"online":"offline"}">${online?"● ONLINE":"● OFFLINE"}</span>`;
     const btn=isAdmin?"":`<button type="button" data-ban="${escapeHtml(x.id)}" data-state="${x.banned?"0":"1"}" data-name="${escapeHtml(x.username||"")}" style="margin-left:10px;padding:6px 12px">${x.banned?"Odblokovať":"Zablokovať"}</button>`;
     const balBtn=isAdmin?"":`<button type="button" data-bal="${escapeHtml(x.id)}" data-name="${escapeHtml(x.username||"")}" data-balance="${Number(x.balance||0)}" style="margin-left:10px;padding:6px 12px" title="Upraviť zostatok">◆ Kredity</button>`;
-    return `<div class="admin-player"><div><b>${escapeHtml(x.username||"Neznámy hráč")}</b><small>Zostatok: ${Number(x.balance||0).toLocaleString("sk-SK")} ◆ · Posledná aktivita: ${escapeHtml(when)}</small></div><div style="display:flex;align-items:center">${status}${balBtn}${btn}</div></div>`;
-  }).join(""):(q?"Nenašiel sa žiadny hráč.":"Zatiaľ tu nie sú žiadne účty.");
+    return `<div class="admin-player${x.banned?" is-banned":""}"><div style="display:flex;align-items:center;min-width:0"><div class="admin-avatar" aria-hidden="true">${escapeHtml(name.trim().charAt(0).toLocaleUpperCase("sk")||"?")}</div><div style="min-width:0"><b>${escapeHtml(name)}</b>${isAdmin?'<span class="admin-badge">ADMIN</span>':""}<small>Zostatok: <span class="admin-bal">${Number(x.balance||0).toLocaleString("sk-SK")} ◆</span> · Aktivita: <span title="${escapeHtml(full)}">${escapeHtml(when)}</span></small></div></div><div style="display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end">${status}${balBtn}${btn}</div></div>`;
+  }).join(""):(q||adminFilter!=="all"?"Nenašiel sa žiadny hráč.":"Zatiaľ tu nie sú žiadne účty.");
+}
+function exportAdminCsv(){
+  const now=Date.now(),esc=v=>'"'+String(v??"").replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';
+  const rows=[["Meno","Rola","Stav","Zostatok","Posledná aktivita"]].concat(getAdminView().map(x=>[x.username||"",x.role||"player",x.banned?"zablokovaný":isOnline(x,now)?"online":"offline",Number(x.balance||0),x.last_seen?new Date(x.last_seen).toLocaleString("sk-SK"):""]));
+  const csv="\ufeff"+rows.map(r=>r.map(esc).join(";")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download="hraci-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 $("#onlineList").addEventListener("click",async e=>{
   const b=e.target.closest("[data-ban]");if(!b)return;
@@ -1244,11 +1296,21 @@ async function loadAdmin(){
     $("#adminOnline").textContent=online.toLocaleString("sk-SK");
     $("#adminOffline").textContent=(adminPlayers.length-online).toLocaleString("sk-SK");
     $("#adminSummary").textContent=`Registrované účty: ${adminPlayers.length} · Aktívni za poslednú minútu: ${online} · Zablokovaní: ${banned}`;
+    const total=adminPlayers.reduce((t,x)=>t+Number(x.balance||0),0);
+    $("#adminBanned").textContent=banned.toLocaleString("sk-SK");
+    $("#adminBalance").textContent=Math.round(total).toLocaleString("sk-SK");
+    $("#adminAvg").textContent=(adminPlayers.length?Math.round(total/adminPlayers.length):0).toLocaleString("sk-SK");
+    $("#cAll").textContent=adminPlayers.length;$("#cOnline").textContent=online;$("#cBanned").textContent=banned;
+    $("#cOffline").textContent=adminPlayers.length-online-banned;
+    $("#adminUpdated").textContent="Naposledy obnovené: "+new Date().toLocaleTimeString("sk-SK");
     renderAdminPlayers();
   }catch(e){$("#adminSummary").textContent=e.message||"Nepodarilo sa načítať údaje vedenia.";$("#onlineList").textContent="Údaje hráčov sa nepodarilo načítať."}
 }
 $("#refreshAdmin").onclick=loadAdmin;
 $("#adminSearch").addEventListener("input",renderAdminPlayers);
+$("#adminFilters").addEventListener("click",e=>{const c=e.target.closest("[data-filter]");if(!c)return;adminFilter=c.dataset.filter;document.querySelectorAll("#adminFilters .chip").forEach(x=>x.classList.toggle("active",x===c));renderAdminPlayers();});
+$("#adminSort").addEventListener("change",e=>{adminSort=e.target.value;renderAdminPlayers();});
+$("#exportAdmin").onclick=exportAdminCsv;
 
 /* Admin: úprava zostatku hráča (overenie práv a zápis robí server – admin_adjust_balance) */
 (function(){
