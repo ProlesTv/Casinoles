@@ -813,6 +813,11 @@ body.bw-shake{animation:bwShake .5s}
 .lg-tabs::before,.admin-player,.admin-stat{transition:none}
 }
 </style>
+<script>
+/* Voľba animácií: uložená v prehliadači; bez voľby platí nastavenie systému */
+window.motionOff=function(){var v=null;try{v=localStorage.getItem("cl_anim")}catch(e){}if(window._anim)v=window._anim;
+  return v?v==="off":matchMedia("(prefers-reduced-motion: reduce)").matches};
+</script>
 </head><body><div id="christmasSnow" aria-hidden="true"></div><section class="auth-screen" id="authScreen"><div class="lg">
 <aside class="lg-brand">
 <img class="christmas-logo lg-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.style.display='none'">
@@ -896,7 +901,7 @@ body.bw-shake{animation:bwShake .5s}
 </div></div>
 </div></section>
 <div class="wrap" id="app" style="visibility:hidden">
-<header><h1><img class="app-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.replaceWith('CasinoLes')"><small>Hra len o virtuálne kredity</small></h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="account"><span class="av" id="hdrAv" data-av="" data-name=""></span>Účet: <b id="accountName">—</b></div><button id="logoutBtn">Odhlásiť</button><button id="mute" title="Zvuk">🔊</button><div class="bal" id="bal">0</div></div></header>
+<header><h1><img class="app-logo" src="casinoles-christmas-logo.webp" alt="CasinoLes" onerror="this.replaceWith('CasinoLes')"><small>Hra len o virtuálne kredity</small></h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="account"><span class="av" id="hdrAv" data-av="" data-name=""></span>Účet: <b id="accountName">—</b></div><button id="logoutBtn">Odhlásiť</button><button id="mute" title="Zvuk">🔊</button><button id="settingsBtn" type="button" title="Nastavenia" aria-label="Nastavenia">⚙️</button><div class="bal" id="bal">0</div></div></header>
 <div class="winfeed" id="winFeed" aria-live="polite"><span class="wf-title">🔥 Live výhry</span><div class="wf-list" id="winFeedList"><span class="wf-empty">Čakáme na prvú veľkú výhru…</span></div></div>
 <div class="shell"><aside class="side"><nav class="tabs" aria-label="Hlavná navigácia"><div class="nav-label">Hry</div><button class="on" data-t="slots">🎰 Automat</button><button data-t="roul">🎡 Ruleta</button><button data-t="bj">🃏 Blackjack</button><button data-t="dice">🎲 Kocky</button><button data-t="mines">💣 Mines</button><button data-t="plinko">🔻 Plinko</button><div class="nav-label">Môj účet</div><button data-t="profile">👤 Profil</button><button data-t="leaderboard">🏆 Rebríček</button><button data-t="ranks">🎖️ Ranky</button><button data-t="rewards">🎟️ Bonusy</button><button data-t="notifications">🔔 Oznámenia</button><div class="nav-label">Informácie</div><button data-t="rules">📖 Pravidlá</button><button data-t="faq">❓ Časté otázky</button><div class="nav-label">Event a komunita</div><button data-t="christmasWheel">🎄 Christmas Wheel</button><button data-t="liveChat">💬 Live Chat</button></nav><div class="stats" id="st"></div></aside><aside class="missions" id="missions" aria-labelledby="msTitle"><div class="ms-head"><div><div class="ms-eyebrow">Každý deň nové</div><h2 id="msTitle">🎯 Denné misie</h2></div><div class="ms-count" id="msCount">–</div></div><div class="ms-list" id="msList"><p class="ms-note">Načítavam…</p></div><div class="ms-foot" id="msFoot"></div></aside><div class="stage">
 <section id="eventHero">
@@ -1621,12 +1626,12 @@ function fsUI(){const o=FS.left>0;$("#fsBar").classList.toggle("hide",!o);$("#fs
 async function refreshFS(){if(!loggedIn||running)return;try{const s=await rpc("slots5_state");FS.left=Number(s.free_left||0);FS.won=Number(s.won||0);fsUI();if(FS.left)msg("#m1","🎁 Máš "+FS.left+" free spinov – stlač FREE SPIN",1)}catch(e){}}
 const slotRpc=()=>rpc("play_slots_5x3",{p_bet:bet});
 const LINES=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]];
-const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
 let cycle,counter;
 function clearWin(){$$(".fxx").forEach(e=>e.remove());clearInterval(cycle);cancelAnimationFrame(counter);$("#lines").innerHTML="";$(".s5").classList.remove("dim","boom");$$(".winpop").forEach(e=>e.remove());$$(".col span").forEach(s=>s.classList.remove("hit"))}
 async function roll(c,final,ms,n){
  const spans=[...c.children].filter(e=>e.tagName==="SPAN"),put=()=>spans.forEach((s,i)=>s.textContent=final[i]);
- if(calm){await sleep(ms/3);put();return}
+ if(motionOff()){await sleep(ms/3);put();return}
  const size=c.clientHeight/3,old=spans.map(s=>s.textContent),rnd=()=>SY[R(SY.length)],strip=document.createElement("div");strip.className="strip";
  const all=[rnd(),...final,...Array.from({length:n+6},rnd),...old,rnd()];
  strip.innerHTML=all.map(v=>`<span style="height:${size}px">${v}</span>`).join("");c.append(strip);
@@ -1640,7 +1645,7 @@ async function roll(c,final,ms,n){
   {transform:y(end)}],{duration:ms,fill:"forwards"}).finished;
  clearTimeout(fast);clearTimeout(slow);put();strip.remove();
  c.classList.remove("thud");void c.offsetWidth;c.classList.add("thud")}
-function coins(n){if(calm)return;const box=$(".s5").getBoundingClientRect();
+function coins(n){if(motionOff())return;const box=$(".s5").getBoundingClientRect();
  for(let i=0;i<n;i++){const e=document.createElement("i");e.className="coin";e.textContent=["🪙","✨","◆"][i%3];e.style.color="#ffd45c";document.body.append(e);
   const x=box.left+box.width/2,y=box.top+box.height/2,dx=(Math.random()-.5)*innerWidth*.9,up=80+Math.random()*220;
   e.animate([{transform:`translate(${x}px,${y}px) scale(.4)`},{transform:`translate(${x+dx/2}px,${y-up}px) scale(1.3) rotate(200deg)`,offset:.4},{transform:`translate(${x+dx}px,${innerHeight+50}px) rotate(700deg)`}],{duration:1300+Math.random()*900,delay:Math.random()*400,easing:"ease-in",fill:"backwards"}).onfinish=()=>e.remove()}}
@@ -1665,7 +1670,7 @@ function celebrate(r,big){
  fx("banner",big?"🏆 MEGA VÝHRA 🏆":r.win>r.bet?"🎉 VYHRAL SI! 🎉":"Výhra",big?6000:3500);
  snd(big?[[523,.18],[659,.18],[784,.18],[1047,.3],[784,.15],[1047,.3],[1319,.6]]:[[523,.15],[659,.15],[784,.15],[1047,.4]]);
  if(big){box.classList.add("boom");navigator.vibrate&&navigator.vibrate([200,100,200,100,400])}
- if(!calm&&r.win>r.bet)for(let f=0;f<(big?8:3);f++)setTimeout(()=>firework(box),f*450)}
+ if(!motionOff()&&r.win>r.bet)for(let f=0;f<(big?8:3);f++)setTimeout(()=>firework(box),f*450)}
 function firework(box){const b=box.getBoundingClientRect(),x=b.left+Math.random()*b.width,y=b.top+Math.random()*b.height*.8,hue=Math.random()*360;
  for(let i=0;i<28;i++){const e=document.createElement("i"),a=i/28*6.283,d=60+Math.random()*80;e.className="coin spark";e.style.background=`hsl(${hue} 100% 65%)`;e.style.boxShadow=`0 0 10px 3px hsl(${hue} 100% 55%)`;document.body.append(e);
   e.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d+40}px) scale(0)`,opacity:.3}],{duration:1100,easing:"cubic-bezier(.1,.7,.4,1)"}).onfinish=()=>e.remove()}}
@@ -1785,7 +1790,7 @@ setInterval(()=>{touchOnline();if($("#adminPanel").style.display!=="none")loadAd
  const disc=$("#wheelDisc"),button=$("#spinWheel"),message=$("#wheelMessage"),cooldown=$("#wheelCooldown"),stage=$(".wheel-stage"),pointer=$(".wheel-pointer");
  if(!disc||!button)return;
  const prizes=[100,200,300,500,1000,50,150,250],DUR=5200;
- const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
  let rotation=0,spinning=false,readyAt=0,timer=null;
  const pad=n=>String(n).padStart(2,"0");
  function paint(){
@@ -1803,7 +1808,7 @@ setInterval(()=>{touchOnline();if($("#adminPanel").style.display!=="none")loadAd
  }
  window.refreshWheel=refresh;
  function ticks(){
-   if(reduce)return;const N=30;
+   if(motionOff())return;const N=30;
    for(let i=1;i<=N;i++)setTimeout(()=>{pointer.classList.remove("tick");void pointer.offsetWidth;pointer.classList.add("tick");snd([[700+(i%2)*120,.02,"square"]])},DUR*(1-Math.pow(1-i/N,.55)));
  }
  button.addEventListener("click",async()=>{
@@ -1901,7 +1906,7 @@ setInterval(()=>{touchOnline();if($("#adminPanel").style.display!=="none")loadAd
 </script>
 <script>
 document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventListener("click",function(){
-  var t=document.querySelector('.tabs button[data-t="'+c.dataset.go+'"]');if(t){t.click();var st=document.querySelector(".stage .table:not(.hide)");if(st)st.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
+  var t=document.querySelector('.tabs button[data-t="'+c.dataset.go+'"]');if(t){t.click();var st=document.querySelector(".stage .table:not(.hide)");if(st)st.scrollIntoView({behavior:motionOff()?"auto":"smooth",block:"start"})}
 })});
 </script>
 <script>
@@ -1962,7 +1967,7 @@ document.querySelectorAll(".game-card[data-go]").forEach(function(c){c.addEventL
 const BW={BIG:10,MEGA:50,BIG_ABS:20000,MEGA_ABS:100000};
 let bwStarted=false,bwChannel=null,bwUserId=null,bwBusy=false,bwQueue=[];
 const bwFmt=n=>Number(n).toLocaleString("sk-SK");
-const bwReduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const bwReduced=()=>motionOff();
 
 function bwFeedAdd(row,animate){
   const list=$("#winFeedList");if(!list)return;
@@ -2078,7 +2083,7 @@ setInterval(()=>{
   const balls=[],hits=new Map(),flashes=new Map(),sparks=[];
   const cv=$("#plinkoCanvas"),ctx=cv.getContext("2d"),box=cv.parentElement;
   let W=0,H=0,dx=0,top=0,dy=0,slotTop=0,slotH=0,pegR=0,ballR=0;
-  const reduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced=()=>motionOff();
   const fm=m=>String(m).replace(".",","),nf=n=>Number(n).toLocaleString("sk-SK");
   const col=m=>m<1?"#6b2b2b":m<2?"#8a6f1f":m<10?"#c77d1a":"#f5c451";
   const playScale=()=>reduced()?8:speed==="fast"?3.5:speed==="slow"?1.6:1;
@@ -2414,11 +2419,11 @@ setInterval(()=>{
 <script>
 /* Animácie minihier – len vizuálna vrstva, herná logika a výsledky ostávajú na serveri */
 (function(){
-  const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
   const tmp=(el,c,ms)=>{if(!el)return;el.classList.add(c);setTimeout(()=>el.classList.remove(c),ms)};
   const obs=(el,fn,o)=>{if(el)new MutationObserver(fn).observe(el,o)};
   function burst(el,n,sy){
-    if(RM||!el)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    if(motionOff()||!el)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
     for(let i=0;i<n;i++){
       const p=document.createElement("span"),a=Math.random()*6.283,d=60+Math.random()*120,dx=Math.cos(a)*d,dy=Math.sin(a)*d-60;
       p.textContent=sy[i%sy.length];p.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;z-index:50;pointer-events:none;color:#f5c451;font-size:"+(14+Math.random()*14)+"px";document.body.append(p);
@@ -2465,9 +2470,9 @@ setInterval(()=>{
 <script>
 /* Animácie login + admin – len vizuálna vrstva, logika ostáva nedotknutá */
 (function(){
-  var RM=matchMedia("(prefers-reduced-motion:reduce)").matches,g=function(i){return document.getElementById(i)};
+  var g=function(i){return document.getElementById(i)};
   /* 1) plávajúce karetné symboly na pozadí */
-  if(!RM)["authScreen","adminScreen"].forEach(function(id){
+  ["authScreen","adminScreen"].forEach(function(id){
     var s=g(id);if(!s)return;var w=document.createElement("div");w.className="fx-float";w.setAttribute("aria-hidden","true");
     var G=["♠","♥","♦","♣","◆"];
     for(var i=0;i<14;i++){var e=document.createElement("i"),k=i%5;
@@ -2482,10 +2487,10 @@ setInterval(()=>{
   /* 3) zatrasenie formulára pri chybe */
   [["authError","authForm"],["adminError","adminForm"]].forEach(function(p){
     var er=g(p[0]),fm=g(p[1]);if(!er||!fm)return;
-    new MutationObserver(function(){if(!er.textContent.trim()||RM)return;fm.classList.remove("fx-shake");void fm.offsetWidth;fm.classList.add("fx-shake")}).observe(er,{childList:true,characterData:true,subtree:true})});
+    new MutationObserver(function(){if(!er.textContent.trim()||motionOff())return;fm.classList.remove("fx-shake");void fm.offsetWidth;fm.classList.add("fx-shake")}).observe(er,{childList:true,characterData:true,subtree:true})});
   /* 4) ripple na hlavných tlačidlách */
   document.addEventListener("click",function(e){
-    var b=e.target.closest&&e.target.closest(".lg-submit,#adminPanel .big");if(!b||RM||b.disabled)return;
+    var b=e.target.closest&&e.target.closest(".lg-submit,#adminPanel .big");if(!b||motionOff()||b.disabled)return;
     var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement("span");
     s.className="fx-rip";s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";
     b.appendChild(s);setTimeout(function(){s.remove()},650)});
@@ -2495,7 +2500,7 @@ setInterval(()=>{
     new MutationObserver(function(){
       var t=el.textContent;if(t===own)return;
       var to=parseInt(t.replace(/\D/g,""),10);if(isNaN(to))return;
-      var from=el._v||0;el._v=to;if(RM||from===to){own=t;return}
+      var from=el._v||0;el._v=to;if(motionOff()||from===to){own=t;return}
       cancelAnimationFrame(raf);var t0=performance.now(),D=800;
       (function step(n){var p=Math.min(1,(n-t0)/D),v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));
         own=v.toLocaleString("sk-SK");el.textContent=own;if(p<1)raf=requestAnimationFrame(step)})(t0);
@@ -2506,7 +2511,7 @@ setInterval(()=>{
   var L=g("onlineList"),sig="";
   if(L)new MutationObserver(function(){
     var rows=L.querySelectorAll(".admin-player"),s=[].map.call(rows,function(r){var b=r.querySelector("b");return b?b.textContent:""}).join("|");
-    if(s===sig)return;sig=s;if(RM)return;
+    if(s===sig)return;sig=s;if(motionOff())return;
     [].forEach.call(rows,function(r,i){if(i>14)return;r.style.setProperty("--i",i);r.classList.add("fx-row")});
   }).observe(L,{childList:true});
 })();
@@ -2540,5 +2545,38 @@ i.sym{display:inline-block;width:22px;height:22px;vertical-align:middle;backgrou
 (function(){var box=document.querySelector(".reels.s5");if(!box)return;
 function mark(){box.querySelectorAll(".col span").forEach(function(s){if(s.dataset.s!==s.textContent)s.dataset.s=s.textContent})}
 mark();new MutationObserver(mark).observe(box,{childList:true,subtree:true})})();
+</script>
+<style>
+#settingsDlg{margin:auto;width:min(360px,calc(100vw - 32px));padding:22px;border-radius:18px;border:1px solid rgba(245,196,81,.4);background:#0c2417;color:#f8f2e5;font:14px system-ui,sans-serif}
+#settingsDlg::backdrop{background:rgba(2,10,6,.82)}
+#settingsDlg h3{margin:0 0 16px;color:#f0d48a;font-size:20px}
+#settingsDlg label{display:flex;justify-content:space-between;align-items:center;gap:16px;font-weight:700;cursor:pointer}
+#settingsDlg input{width:24px;height:24px;flex:none;accent-color:#f5c451;cursor:pointer}
+#settingsDlg p{margin:8px 0 18px;opacity:.75;line-height:1.5}
+#settingsDlg button{width:100%}
+html.no-anim #christmasSnow{display:none!important}
+</style>
+<dialog id="settingsDlg" aria-labelledby="settingsTitle">
+<h3 id="settingsTitle">Nastavenia</h3>
+<label for="animToggle">Animácie<input type="checkbox" id="animToggle" role="switch"></label>
+<p>Točenie valcov, efekty pri výhre a padajúci sneh. Voľba sa uloží v tomto prehliadači.</p>
+<form method="dialog"><button>Hotovo</button></form>
+</dialog>
+<script>
+(function(){
+  var rules=[];
+  (function walk(list){[].forEach.call(list,function(r){
+    if(r.media&&r.media.mediaText.indexOf("prefers-reduced-motion")>-1)rules.push(r);
+    else if(r.cssRules)walk(r.cssRules)})})([].reduce.call(document.styleSheets,function(a,sh){
+      try{return a.concat([].slice.call(sh.cssRules))}catch(e){return a}},[]));
+  var box=document.getElementById("animToggle"),dlg=document.getElementById("settingsDlg");
+  function apply(){var off=motionOff();
+    rules.forEach(function(r){r.media.mediaText=off?"all":"not all"});
+    document.documentElement.classList.toggle("no-anim",off);box.checked=!off}
+  box.addEventListener("change",function(){window._anim=box.checked?"on":"off";
+    try{localStorage.setItem("cl_anim",window._anim)}catch(e){}apply()});
+  document.getElementById("settingsBtn").addEventListener("click",function(){apply();dlg.showModal()});
+  apply();
+})();
 </script>
 </body></html>
