@@ -1078,6 +1078,7 @@ window.motionOff=function(){var v=null;try{v=localStorage.getItem("cl_anim")}cat
 </style>
 <div class="table" id="slots"><div class="fsbar hide" id="fsBar">🎁 FREE SPINY: <b id="fsLeft">0</b> · výhry ×2 · bonus výhra <b id="fsWon">0</b> ◆</div><div class="reels s5"><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><div class="col"><span>🍒</span><span>7️⃣</span><span>🍋</span></div><svg id="lines" viewBox="0 0 500 300" preserveAspectRatio="none"></svg></div>
 <div class="row"><button class="big" id="spin">TOČIŤ</button><button id="autoBtn" type="button">AUTO ×10</button><button id="turboBtn" type="button">⚡ Turbo</button></div><div class="msg" id="m1"></div>
+<div class="paylines" id="payLines" aria-label="Výherné línie"></div>
 <div class="pay">10 línií zľava doprava. Násobky stávky na líniu (stávka ÷ 10) za 3/4/5 symbolov:<br><i class="sym" data-s="🍒" title="🍒">🍒</i> 2.9/8.7/29 · <i class="sym" data-s="🍋" title="🍋">🍋</i> 3.5/11.6/40.6 · <i class="sym" data-s="🔔" title="🔔">🔔</i> 4.6/17.4/58 · <i class="sym" data-s="⭐" title="⭐">⭐</i> 7/29/116 · <i class="sym" data-s="💎" title="💎">💎</i> 11.6/58/232 · <i class="sym" data-s="7️⃣" title="7️⃣">7️⃣</i> 23.2/116/580 · <i class="sym" data-s="🃏" title="🃏">🃏</i> 29/145/1160<br><i class="sym" data-s="🃏" title="🃏">🃏</i> WILD nahrádza symboly okrem <i class="sym" data-s="🎁" title="🎁">🎁</i> · 3 a viac <i class="sym" data-s="🎁" title="🎁">🎁</i> = 10 free spinov s výhrami ×2</div></div>
 
 <div class="table hide" id="roul"><div class="num green" id="rn">0</div>
@@ -2578,5 +2579,17 @@ html.no-anim #christmasSnow{display:none!important}
   document.getElementById("settingsBtn").addEventListener("click",function(){apply();dlg.showModal()});
   apply();
 })();
+</script>
+<style>
+.paylines{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:620px;margin:14px auto}
+.paylines figure{margin:0;text-align:center;font:600 12px system-ui,sans-serif;color:var(--mu)}
+.paylines svg{display:block;width:100%;height:auto;margin-bottom:4px}
+</style>
+<script>
+/* prehľad línií sa kreslí z LINES, rovnakých ako pri zvýraznení výhry */
+(function(){var box=document.getElementById("payLines");if(!box||typeof LINES==="undefined")return;
+box.innerHTML=LINES.map(function(l,n){var cells="";
+for(var x=0;x<5;x++)for(var y=0;y<3;y++)cells+='<rect x="'+(x*20+1)+'" y="'+(y*20+1)+'" width="18" height="18" rx="3" fill="'+(l[x]===y?"#f5c451":"#ffffff1f")+'"/>';
+return '<figure><svg viewBox="0 0 100 60" role="img" aria-label="Línia '+(n+1)+'">'+cells+'</svg>Línia '+(n+1)+'</figure>'}).join("")})();
 </script>
 </body></html>
